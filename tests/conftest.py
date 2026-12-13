@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 from datetime import datetime, timedelta, timezone
 
@@ -147,6 +148,17 @@ class FakeAdzuna:
         return {"count": total, "results": results}
 
 
+@pytest.fixture(autouse=True)
+def default_settings(monkeypatch):
+    """Tests use the built-in defaults, never the developer's .env tuning (e.g. budget mode)."""
+    for k in list(os.environ):
+        if k.startswith("SCOUT_"):
+            monkeypatch.delenv(k)
+    get_settings.cache_clear()
+    yield
+    get_settings.cache_clear()
+
+
 @pytest.fixture
 def fake_llm(monkeypatch):
     fake = FakeLLM()
@@ -164,5 +176,4 @@ def adzuna(monkeypatch):
 
 @pytest.fixture
 def runner(fake_llm, adzuna):
-    get_settings.cache_clear()
     return ScoutRunner(store=InMemoryStore())
