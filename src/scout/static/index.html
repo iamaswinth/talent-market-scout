@@ -4,57 +4,105 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Talent Market Scout</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Mono&display=swap">
 <style>
+  /* Design tokens: getdesign.md "Netlify" DESIGN.md (https://getdesign.md/netlify/design-md).
+     Systemia is proprietary, so Inter is used at the same sizes, weights and tracking, as the spec suggests. */
   :root {
-    --bg: #f6f7fb; --card: #fff; --ink: #1d2233; --muted: #5d6478; --line: #e2e5ee;
-    --accent: #4f46e5; --accent-soft: #eef0ff; --warn: #b45309; --warn-soft: #fff7e6; --err: #b91c1c;
+    --canvas: #f7f6f4; --surface: #ffffff; --surface-muted: #f0eeea; --hairline: #e7e5e0;
+    --ink: #131619; --ink-muted: #56534c; --ink-subtle: #736f67; --on-ink: #ffffff;
+    --primary: #01d4e5; --on-primary: #131619;
+    --gradient: linear-gradient(90deg, #10ddc4, #065eff, #4e49ff);
+    --r-sm: 12px; --r-md: 20px; --r-lg: 30px; --r-full: 9999px;
+    --shadow-2: 0 10px 20px -5px rgba(19, 22, 25, 0.06);
+    --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
-  header { padding: 20px 28px; border-bottom: 1px solid var(--line); background: var(--card); }
-  header h1 { margin: 0; font-size: 20px; }
-  header p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
-  main { max-width: 1180px; margin: 0 auto; padding: 24px 28px; display: grid; grid-template-columns: 360px 1fr; gap: 24px; align-items: start; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-bottom: 18px; }
-  .card h2 { font-size: 15px; margin: 0 0 12px; }
-  label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
-  input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fff; }
-  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .check { display: flex; gap: 8px; align-items: center; margin-top: 12px; font-size: 14px; color: var(--ink); }
-  .check input { width: auto; }
-  button { margin-top: 14px; padding: 9px 16px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
-  button.secondary { background: var(--accent-soft); color: var(--accent); }
-  button:disabled { opacity: .5; cursor: default; }
-  .examples { font-size: 13px; color: var(--muted); margin-top: 10px; }
-  .examples a { color: var(--accent); cursor: pointer; text-decoration: none; margin-right: 8px; }
-  ol.steps { margin: 0; padding-left: 20px; font-size: 13.5px; }
-  ol.steps li { margin: 3px 0; }
-  ol.steps li.sub { list-style: none; margin-left: -4px; color: var(--muted); }
-  .status { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
-  .spinner { display: inline-block; width: 10px; height: 10px; border: 2px solid var(--accent); border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; margin-right: 6px; vertical-align: -1px; }
+  body { margin: 0; font: 400 16px/1.5 var(--sans); background: var(--canvas); color: var(--ink); }
+
+  /* Header bar: canvas, 73px, hairline bottom rule */
+  header { min-height: 73px; padding: 16px 32px; border-bottom: 1px solid var(--hairline); background: var(--canvas);
+           display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 26px; font-weight: 600; line-height: 1; letter-spacing: -0.52px; }
+  header p { margin: 0; color: var(--ink-muted); font-size: 14px; }
+  .mono-label { font: 400 12px/1.5 var(--mono); letter-spacing: 0.96px; text-transform: uppercase; color: var(--ink-subtle); }
+
+  main { max-width: 1240px; margin: 0 auto; padding: 32px; display: grid; grid-template-columns: 380px 1fr; gap: 24px; align-items: start; }
+
+  /* White "stages" on the canvas: level 0, no shadow */
+  .card { background: var(--surface); border-radius: var(--r-md); padding: 24px; margin-bottom: 24px; }
+  .card h2 { margin: 0 0 16px; font: 400 12px/1.5 var(--mono); letter-spacing: 0.96px; text-transform: uppercase; color: var(--ink-subtle); }
+
+  label { display: block; font-size: 14px; font-weight: 500; color: var(--ink); margin: 12px 0 4px; }
+  input, select, textarea { width: 100%; padding: 9px 12px; border: 1px solid var(--hairline); border-radius: var(--r-sm);
+                            font: 400 15px/1.4 var(--sans); color: var(--ink); background: var(--surface); }
+  input::placeholder { color: var(--ink-subtle); }
+  input:focus, select:focus { outline: 2px solid var(--primary); outline-offset: 1px; border-color: var(--primary); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .check { display: flex; gap: 8px; align-items: center; margin-top: 16px; font-weight: 400; }
+  .check input { width: auto; accent-color: var(--ink); }
+
+  /* Buttons: every button is a full pill. One cyan primary per block. */
+  button { margin-top: 16px; height: 39px; padding: 10px 17px; border: 2px solid var(--primary); border-radius: var(--r-full);
+           background: var(--primary); color: var(--on-primary); font: 500 15px/1 var(--sans); cursor: pointer; }
+  button:hover { filter: brightness(0.96); }
+  button:disabled { opacity: .45; cursor: default; }
+  .pill-outline, .pill-soft { display: inline-flex; align-items: center; height: 39px; padding: 11px 18px; border-radius: var(--r-full);
+                              font: 500 15px/1 var(--sans); color: var(--ink); text-decoration: none; cursor: pointer; }
+  .pill-outline { border: 1px solid var(--ink); background: transparent; }
+  .pill-soft { background: var(--hairline); border: 0; padding: 10px 17px; }
+  .examples { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .examples a { height: 34px; padding: 8px 14px; font-size: 14px; }
+
+  ol.steps { margin: 0; padding-left: 22px; font-size: 14px; }
+  ol.steps li { margin: 4px 0; }
+  ol.steps li::marker { font-family: var(--mono); font-size: 12px; color: var(--ink-subtle); }
+  ol.steps li.sub { list-style: none; margin-left: -4px; color: var(--ink-muted); font-family: var(--mono); font-size: 12.5px; }
+  .status { font-size: 14px; color: var(--ink-muted); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .badge { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: var(--r-full);
+           background: var(--ink); color: var(--on-ink); font: 400 10px/1 var(--mono); letter-spacing: 0.8px; text-transform: uppercase; }
+  .spinner { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--primary); border-right-color: transparent;
+             border-radius: 50%; animation: spin .8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
-  .pause { border-color: #f5c56b; background: var(--warn-soft); }
-  .pause h2 { color: var(--warn); }
-  .q { margin: 12px 0; }
-  .q .text { font-weight: 600; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
-  .chip { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font-size: 13px; cursor: pointer; }
-  .chip.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
-  .error { color: var(--err); font-size: 14px; }
-  #brief { font-size: 14.5px; }
-  #brief h1 { font-size: 22px; margin-top: 0; }
-  #brief h2 { font-size: 17px; margin-top: 26px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
-  #brief table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 13.5px; }
-  #brief th, #brief td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
-  #brief th { background: #f9fafc; }
-  .downloads a { margin-right: 12px; color: var(--accent); font-size: 14px; }
-  details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
-  .empty { color: var(--muted); text-align: center; padding: 60px 20px; }
-  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+
+  /* The pause is the page's highlight moment: gradient rule on a white stage */
+  .pause { position: relative; overflow: hidden; border-radius: var(--r-lg); padding: 28px; }
+  .pause::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--gradient); }
+  .pause h2 { color: var(--ink); font: 600 26px/1.1 var(--sans); letter-spacing: -0.52px; text-transform: none; margin-bottom: 8px; }
+  .q { margin: 20px 0; }
+  .q .text { font-weight: 500; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  .chip { display: inline-flex; align-items: center; height: 34px; padding: 8px 14px; border-radius: var(--r-full);
+          border: 1px solid var(--hairline); background: var(--surface); font-size: 14px; cursor: pointer; }
+  .chip.on { border-color: var(--ink); background: var(--surface-muted); }
+  .error { color: #b42318; font-size: 14px; }   /* the spec defines no error colour; a muted red keeps failures readable */
+
+  /* The brief */
+  #briefCard { border-radius: var(--r-lg); padding: 32px 40px 40px; }
+  #brief { font-size: 15px; }
+  #brief h1 { font-size: 32px; font-weight: 600; line-height: 1.1; letter-spacing: -0.64px; margin: 0 0 8px; }
+  #brief h2 { font: 400 12px/1.5 var(--mono); letter-spacing: 0.96px; text-transform: uppercase; color: var(--ink-subtle);
+              margin: 36px 0 12px; padding-top: 16px; border-top: 1px solid var(--hairline); }
+  #brief p em { color: var(--ink-subtle); font-style: normal; font-size: 14px; }
+  #brief table { border-collapse: separate; border-spacing: 0; width: 100%; margin: 8px 0; font-size: 14px;
+                 border: 1px solid var(--hairline); border-radius: var(--r-sm); overflow: hidden; }
+  #brief th, #brief td { padding: 10px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--hairline); }
+  #brief tr:last-child td { border-bottom: 0; }
+  #brief th { background: var(--surface-muted); font: 500 14px/1.5 var(--sans); }
+  #brief li { margin: 4px 0; }
+  #brief code { font-family: var(--mono); font-size: 13px; background: var(--surface-muted); padding: 1px 5px; border-radius: 6px; }
+  .downloads { display: flex; gap: 8px; margin-bottom: 24px; }
+  details summary { cursor: pointer; font-weight: 500; font-size: 15px; }
+  .empty { color: var(--ink-subtle); text-align: center; padding: 96px 20px; }
+  .empty strong { display: block; font-size: 26px; font-weight: 600; letter-spacing: -0.52px; color: var(--ink); margin-bottom: 8px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; padding: 16px; } header { padding: 16px; } #briefCard { padding: 24px; } }
 </style>
 </head>
 <body>
 <header>
+  <div class="mono-label">LangGraph agent</div>
   <h1>Talent Market Scout</h1>
   <p>Hiring request in, evidence-backed market brief out. Built with LangGraph; data from live Adzuna postings.</p>
 </header>
@@ -78,7 +126,7 @@
         </div>
         <label class="check"><input type="checkbox" id="review_plan"> Let me approve the search plan first</label>
         <button id="go" type="submit">Run scout</button>
-        <div class="examples">Try: <a data-r="Data Analyst" data-l="Bangalore">Data Analyst, Bangalore</a><a data-r="Engineer" data-l="Texas">Engineer, Texas</a></div>
+        <div class="examples"><span class="mono-label">Try</span><a class="pill-soft" data-r="Data Analyst" data-l="Bangalore">Data Analyst, Bangalore</a><a class="pill-soft" data-r="Engineer" data-l="Texas">Engineer, Texas</a></div>
       </form>
     </div>
 
@@ -99,7 +147,7 @@
   <section>
     <div class="card pause" id="pauseCard" hidden></div>
     <div class="card" id="briefCard">
-      <div class="empty" id="emptyState">Run a request to see its market brief here.</div>
+      <div class="empty" id="emptyState"><strong>No brief yet</strong>Run a hiring request to see its market brief here.</div>
       <div class="downloads" id="downloads" hidden></div>
       <div id="brief"></div>
     </div>
@@ -156,12 +204,12 @@ async function poll() {
   }
   shownSteps = job.steps.length;
   if (job.status === "running") { setStatus(true, "Working…"); timer = setTimeout(poll, 900); return; }
-  if (job.status === "waiting") { setStatus(false, "⏸ Paused: waiting for you"); renderPause(job.interrupt); return; }
+  if (job.status === "waiting") { setStatus(false, '<span class="badge">Paused</span> waiting for you'); renderPause(job.interrupt); return; }
   if (job.status === "error") { showError(job.error); return; }
-  setStatus(false, "✓ Done"); $("go").disabled = false;
+  setStatus(false, '<span class="badge">Done</span>'); $("go").disabled = false;
   $("emptyState").hidden = true;
   $("brief").innerHTML = job.html;
-  $("downloads").innerHTML = `<a href="/api/runs/${threadId}/brief.json">Download JSON</a><a href="/api/runs/${threadId}/brief.md" target="_blank">Markdown</a>`;
+  $("downloads").innerHTML = `<a class="pill-outline" href="/api/runs/${threadId}/brief.json">Download JSON</a><a class="pill-outline" href="/api/runs/${threadId}/brief.md" target="_blank">Markdown</a>`;
   $("downloads").hidden = false;
 }
 
