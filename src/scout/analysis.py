@@ -7,6 +7,7 @@ specific postings and re-computed.
 
 from __future__ import annotations
 
+import re
 import statistics
 from collections import Counter
 from datetime import datetime, timezone
@@ -23,10 +24,19 @@ LOW_DISCLOSURE_SHARE = 0.25  # if fewer than 25% of postings show pay, salary fa
 #                              the employers who publish pay may not be representative.
 
 
-def confidence_for(n: int, *, kind: str = "count", disclosure_share: float | None = None) -> str:
+MIN_SKILL_MENTIONS = 3       # a skill named in only 1-2 postings could be one employer's quirk: Low
+HIGH_SKILL_MENTIONS = 10     # "High" for a skill needs it named in 10+ postings, not just a large base
+
+
+def confidence_for(n: int, *, kind: str = "count", disclosure_share: float | None = None, mentions: int | None = None) -> str:
     level = "High" if n >= HIGH_MIN_POSTINGS else "Medium" if n >= MEDIUM_MIN_POSTINGS else "Low"
     if kind == "salary" and level == "High" and (disclosure_share or 0) < LOW_DISCLOSURE_SHARE:
         level = "Medium"
+    if kind == "skill" and mentions is not None:
+        if mentions < MIN_SKILL_MENTIONS:
+            level = "Low"
+        elif mentions < HIGH_SKILL_MENTIONS and level == "High":
+            level = "Medium"
     return level
 
 
@@ -105,12 +115,32 @@ def salary_stats(postings: list[dict], currency: str, fx_per_usd: dict[str, floa
 # ---------------------------------------------------------------- demand
 
 
+_COMPANY_SUFFIX = re.compile(
+    r"[\s,]+(inc|incorporated|corp|corporation|co|company|llc|llp|ltd|limited|plc|pvt|private|gmbh|group|technologies)\.?$",
+    re.I,
+)
+
+
+def company_name(name: str) -> str:
+    """'Oracle Corporation' and 'Oracle' are the same employer; 'Acme Pvt Ltd' -> 'Acme'."""
+    prev = None
+    name = name.strip()
+    while prev != name:
+        prev, name = name, _COMPANY_SUFFIX.sub("", name).strip()
+    return name or prev
+
+
 def demand_stats(postings: list[dict], now: datetime | None = None) -> dict:
     now = now or datetime.now(timezone.utc)
     ages = [a for p in postings if (a := age_days(p.get("created"), now)) is not None]
-    employers = Counter(p["company"] for p in postings if p.get("company"))
+    employers = Counter(company_name(p["company"]) for p in postings if p.get("company"))
     locations = Counter(p["location"] for p in postings if p.get("location"))
+    # Group titles case-insensitively, but show the spelling employers use most.
     titles = Counter(_norm(p.get("title")) for p in postings if p.get("title"))
+    spellings: dict[str, Counter] = {}
+    for p in postings:
+        if p.get("title"):
+            spellings.setdefault(_norm(p["title"]), Counter())[p["title"].strip()] += 1
     contract = Counter(p.get("contract_time") or "unspecified" for p in postings)
     return {
         "postings": len(postings),
@@ -120,7 +150,7 @@ def demand_stats(postings: list[dict], now: datetime | None = None) -> dict:
         "median_age_days": round(statistics.median(ages), 1) if ages else None,
         "top_employers": [{"name": k, "postings": v} for k, v in employers.most_common(8)],
         "top_locations": [{"name": k, "postings": v} for k, v in locations.most_common(5)],
-        "top_titles": [{"title": k, "postings": v} for k, v in titles.most_common(8)],
+        "top_titles": [{"title": spellings[k].most_common(1)[0][0], "postings": v} for k, v in titles.most_common(8)],
         "contract_time": dict(contract),
     }
 
@@ -129,13 +159,22 @@ def demand_stats(postings: list[dict], now: datetime | None = None) -> dict:
 
 
 def skill_stats(extractions: dict[str, list[str]], top: int = 15) -> dict:
-    """Count each canonical skill once per posting (a posting saying 'SQL' three times counts once)."""
+    """Count each canonical skill once per posting (a posting saying 'SQL' three times counts once).
+
+    Shares are measured against postings whose text names at least one skill. Adzuna returns only
+    the first 500 characters of a posting, which is often just the company introduction; counting
+    those as "doesn't need SQL" would understate every skill.
+    """
     counter: Counter = Counter()
+    listing = 0
     for skills in extractions.values():
-        counter.update({c for s in skills if (c := canonical_skill(s))})
-    base = len(extractions)
+        found = {c for s in skills if (c := canonical_skill(s))}
+        listing += bool(found)
+        counter.update(found)
+    base = listing
     return {
-        "postings_with_extraction": base,
+        "postings_with_extraction": len(extractions),
+        "postings_listing_skills": listing,
         "top_skills": [
             {"skill": k, "postings": v, "share": round(v / base, 3) if base else 0.0}
             for k, v in counter.most_common(top)
@@ -165,7 +204,11 @@ def build_facts(stats: dict) -> list[dict]:
     d, sal, sk = stats["demand"], stats["salary"], stats["skills"]
     n = d["postings"]
     window = stats.get("max_days_old")
-    add("volume", f"{n} relevant postings found" + (f" in the last {window} days" if window else ""), n)
+    if mv := stats.get("market_volume"):
+        # A direct count from the jobs API, so it is as reliable as the API itself.
+        add("market_volume", f"Adzuna lists {mv['available']} postings titled '{mv['title']}' in the last "
+            f"{mv['window_days']} days (all employers, before our relevance check)", mv["available"])
+    add("volume", f"{n} relevant postings analysed" + (f" from the last {window} days" if window else ""), n)
     if n:
         add("recency", f"{d['posted_last_7_days']} of {n} postings ({d['posted_last_7_days'] / n:.0%}) were posted in the last 7 days", n)
         add("employers", f"{d['distinct_employers']} distinct employers are hiring", n)
@@ -195,12 +238,17 @@ def build_facts(stats: dict) -> list[dict]:
             sal["disclosed"],
             disclosure_share=sal["disclosure_share"],
         )
-    base = sk["postings_with_extraction"]
-    for s in sk["top_skills"][:10]:
-        add("skill", f"{s['skill']} is requested in {s['postings']} of {base} postings ({s['share']:.0%})", base)
+    base, total = sk["postings_listing_skills"], sk["postings_with_extraction"]
+    if total:
+        add("skill_coverage", f"{base} of {total} posting snippets name at least one specific skill "
+            "(Adzuna returns only the first 500 characters of each posting)", total)
+    for s in [x for x in sk["top_skills"] if x["postings"] >= 2][:8]:
+        add("skill", f"{s['skill']} is named in {s['postings']} of {base} postings that list skills ({s['share']:.0%})",
+            base, mentions=s["postings"])
 
     for f in facts:
-        f["confidence"] = confidence_for(f["postings_count"], kind=f["kind"], disclosure_share=f.get("disclosure_share"))
+        f["confidence"] = confidence_for(f["postings_count"], kind=f["kind"],
+                                         disclosure_share=f.get("disclosure_share"), mentions=f.get("mentions"))
     return facts
 
 

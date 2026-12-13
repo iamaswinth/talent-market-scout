@@ -27,7 +27,8 @@ def render_markdown(b: MarketBrief) -> str:
     for i in b.insights:
         L.append(f"| {i.statement} | {BADGE[i.confidence]} | {i.postings_count} | {', '.join(i.fact_ids)} |")
     L += ["", "Confidence: **High** = 30+ postings behind the finding; **Medium** = 10–29 (or salary data "
-          "where under 25% of postings disclose pay); **Low** = under 10, directional only.", ""]
+          "where under 25% of postings disclose pay); **Low** = under 10, or a skill named in fewer than 3 postings. "
+          "Directional only.", ""]
 
     r = b.recommendations
     L += ["## Recommendations", "", f"- **Job title:** {r.job_title}"]
@@ -38,6 +39,9 @@ def render_markdown(b: MarketBrief) -> str:
     L.append("")
 
     L += ["## Market data", "", "**Demand**", ""]
+    if mv := st.get("market_volume"):
+        L.append(f"- Adzuna lists **{mv['available']}** postings titled “{mv['title']}” in the last {mv['window_days']} days; "
+                 f"this brief analyses a sample of {rn.postings_analysed}.")
     L.append(f"- {d['postings']} relevant postings from {d['distinct_employers']} employers; "
              f"{d['posted_last_7_days']} posted in the last 7 days, {d['posted_last_30_days']} in the last 30.")
     if d["top_employers"]:
@@ -51,7 +55,8 @@ def render_markdown(b: MarketBrief) -> str:
              f"Excluded: {sal['excluded_predicted']} Adzuna-estimated, {sal['excluded_outliers']} implausible; {sal['missing']} had no salary.")
     if sal["periods_detected"]:
         L.append(f"- Pay periods detected and converted to annual: {sal['periods_detected']}.")
-    L += ["", f"**Skills** (counted once per posting, out of {sk['postings_with_extraction']} postings)", ""]
+    L += ["", f"**Skills** (counted once per posting; shares are out of the {sk['postings_listing_skills']} of "
+          f"{sk['postings_with_extraction']} postings whose snippet names any skill)", ""]
     if sk["top_skills"]:
         L += ["| Skill | Postings | Share |", "|---|---|---|"]
         L += [f"| {s['skill']} | {s['postings']} | {s['share']:.0%} |" for s in sk["top_skills"][:12]]
@@ -71,7 +76,8 @@ def render_markdown(b: MarketBrief) -> str:
     L.append(f"- Search retries used: {rn.fetch_retries_used} of 2.")
     L += ["", "**Searches run**", ""]
     L += [f"- Attempt {s['attempt']}: “{s['args'].get('title')}” in {s['args'].get('location') or 'whole country'} "
-          f"({s['args'].get('country')}, last {s['args'].get('max_days_old')} days) → {s['returned']} postings" for s in rn.searches]
+          f"({s['args'].get('country')}, last {s['args'].get('max_days_old')} days) → {s['returned']} fetched"
+          + (f" of {s['total_available']} available" if s.get("total_available") else "") for s in rn.searches]
     if rn.assumptions:
         L += ["", "**Assumptions and decisions**", ""] + [f"- {x}" for x in rn.assumptions]
     if rn.errors:

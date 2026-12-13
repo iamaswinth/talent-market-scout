@@ -2,7 +2,8 @@
 
 `search_jobs` returns two things (response_format="content_and_artifact"):
 * content  - a short text summary the model reads (it doesn't need 100 raw postings),
-* artifact - the normalised postings, which code keeps and analyses.
+* artifact - {"postings": [...], "total_available": n}: the normalised postings, which code keeps
+  and analyses, and how many postings Adzuna says match in total (we may fetch only a sample).
 
 Failures never raise into the graph: rate limits and timeouts are retried with exponential
 backoff, and anything still failing comes back as an "ERROR: ..." summary with no postings,
@@ -146,7 +147,7 @@ def normalise_posting(raw: dict, country: str) -> dict:
 
 
 @tool(response_format="content_and_artifact")
-def search_jobs(title: str, location: str, country: str, max_days_old: int = 30, pages: int = 2) -> tuple[str, list[dict]]:
+def search_jobs(title: str, location: str, country: str, max_days_old: int = 30, pages: int = 2) -> tuple[str, dict]:
     """Search live job postings on Adzuna for ONE job title in ONE location.
 
     Call it once per title variant. Results are matched on the job title and sorted newest first.
@@ -161,14 +162,14 @@ def search_jobs(title: str, location: str, country: str, max_days_old: int = 30,
     s = get_settings()
     country = country.lower().strip()
     if country not in COUNTRY_CURRENCY:
-        return f"ERROR: country '{country}' is not supported by Adzuna", []
+        return f"ERROR: country '{country}' is not supported by Adzuna", _artifact([])
     pages = max(1, min(int(pages), s.max_pages_per_call))
     max_days_old = max(1, min(int(max_days_old), 90))
 
     try:
         client = get_client()
     except JobsAPIError as e:
-        return f"ERROR: {e}", []
+        return f"ERROR: {e}", _artifact([])
 
     postings: list[dict] = []
     total_available = 0
@@ -177,8 +178,9 @@ def search_jobs(title: str, location: str, country: str, max_days_old: int = 30,
             data = client.search(title=title, where=location, country=country, max_days_old=max_days_old, page=page)
         except JobsAPIError as e:
             if postings:  # keep what earlier pages returned
-                return (f"PARTIAL: {len(postings)} postings for '{title}' in {location} before error: {e}", postings)
-            return f"ERROR: {e}", []
+                return (f"PARTIAL: {len(postings)} postings for '{title}' in {location} before error: {e}",
+                        _artifact(postings, total_available))
+            return f"ERROR: {e}", _artifact([])
         total_available = int(data.get("count") or 0)
         results = data.get("results") or []
         postings.extend(normalise_posting(r, country) for r in results)
@@ -188,8 +190,12 @@ def search_jobs(title: str, location: str, country: str, max_days_old: int = 30,
     return (
         f"{len(postings)} postings fetched for '{title}' in {location} ({country}), "
         f"{total_available} available in the last {max_days_old} days.",
-        postings,
+        _artifact(postings, total_available),
     )
+
+
+def _artifact(postings: list[dict], total_available: int | None = None) -> dict:
+    return {"postings": postings, "total_available": total_available}
 
 
 # ---------------------------------------------------------------- helpers used by the fetch node

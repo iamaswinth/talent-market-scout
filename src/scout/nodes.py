@@ -216,9 +216,11 @@ def fetch_postings(state: ScoutState) -> dict:
     fetched: list[dict] = []
     log: list[dict] = []
     for call, msg in zip(calls, results):
-        got = msg.artifact or []
+        art = msg.artifact or {}
+        got = art.get("postings", [])
         fetched.extend(got)
-        log.append({"attempt": attempt, "args": call["args"], "returned": len(got), "result": msg.content})
+        log.append({"attempt": attempt, "args": call["args"], "returned": len(got),
+                    "total_available": art.get("total_available"), "result": msg.content})
         if msg.content.startswith(("ERROR", "PARTIAL")):
             errors.append(f"search_jobs({call['args'].get('title')!r}): {msg.content}")
 
@@ -368,6 +370,13 @@ def merge_analysis(state: ScoutState) -> dict:
     relevant = [p for p in pool if p["id"] in relevant_ids or p["id"] in unverified]
     plan = state["search_plan"]
     stats = compute_market_stats(relevant, skills_by_id, COUNTRY_CURRENCY[plan["country"]], s.fx_per_usd, plan.get("max_days_old"))
+    # How big the market is according to Adzuna, which can be far more than the sample we fetched.
+    # Titles overlap, so we report the largest single-title count as a floor, not a sum.
+    biggest = max((e for e in state.get("search_log", []) if e.get("total_available")),
+                  key=lambda e: e["total_available"], default=None)
+    if biggest:
+        stats["market_volume"] = {"title": biggest["args"].get("title"), "available": biggest["total_available"],
+                                  "window_days": biggest["args"].get("max_days_old")}
     stats["relevance"] = {"analysed": len(pool), "relevant": len(relevant), "judged_irrelevant": len(pool) - len(relevant), "unverified": len(unverified)}
 
     notes = []
@@ -375,6 +384,9 @@ def merge_analysis(state: ScoutState) -> dict:
         notes.append(f"The relevance check removed {len(pool) - len(relevant)} of {len(pool)} postings as not matching the role.")
     if unverified:
         notes.append(f"{len(unverified)} postings got no relevance verdict from the model; counted for volume and pay, not skills.")
+    if (mv := stats.get("market_volume")) and mv["available"] > len(pool):
+        notes.append(f"Adzuna lists {mv['available']} postings for '{mv['title']}'; this run analysed a sample of "
+                     f"{len(pool)} (the newest), to stay within the API budget.")
     return {"market_stats": stats, "facts": build_facts(stats), "notes": notes, "errors": errors}
 
 
@@ -408,8 +420,9 @@ def write_brief(state: ScoutState) -> dict:
             notes.append(f"Dropped an insight that cited no valid fact: {ins.statement[:80]!r}")
             continue
         conf = min((by_id[i]["confidence"] for i in ids), key=CONFIDENCE_ORDER.get)
-        insights.append(Insight(statement=ins.statement, confidence=conf, postings_count=min(by_id[i]["postings_count"] for i in ids), fact_ids=ids))
-        if bad := _unverified_numbers(ins.statement, [by_id[i]["statement"] for i in ids]):
+        statement = _FACT_REF.sub("", ins.statement).strip()  # the Facts column already shows the ids
+        insights.append(Insight(statement=statement, confidence=conf, postings_count=min(by_id[i]["postings_count"] for i in ids), fact_ids=ids))
+        if bad := _unverified_numbers(statement, [by_id[i]["statement"] for i in ids]):
             notes.append(f"Check: insight mentions {', '.join(bad)} which is not in its cited facts: {ins.statement[:80]!r}")
 
     sal = stats["salary"]
@@ -431,13 +444,14 @@ def write_brief(state: ScoutState) -> dict:
         location=a["resolved_location"],
         country=a["country"],
         generated_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        summary=draft.summary,
+        summary=_first_sentences(draft.summary, 3),
         insights=insights,
         recommendations=Recommendations(
             job_title=draft.recommended_title,
             salary_band=band,
             salary_band_converted=converted,
-            top_skills=[x["skill"] for x in stats["skills"]["top_skills"][:6]],
+            top_skills=[x["skill"] for x in stats["skills"]["top_skills"] if x["postings"] >= 2][:6]
+            or [x["skill"] for x in stats["skills"]["top_skills"][:3]],
         ),
         hiring_outlook=HiringOutlook(rating=draft.outlook.rating, reason=draft.outlook.reason),
         market_stats=stats,
@@ -457,13 +471,23 @@ def write_brief(state: ScoutState) -> dict:
     return {"brief": brief.model_dump(), "brief_markdown": render_markdown(brief), "notes": notes, "errors": errors}
 
 
+_SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=[A-Z₹$£€0-9])")
+
+
+def _first_sentences(text: str, n: int) -> str:
+    """Guardrail for the spec's 2-3 sentence summary: keep at most n sentences."""
+    return " ".join(_SENTENCE_END.split(text.strip())[:n])
+
+
+_FACT_REF = re.compile(r"\s*\((?:facts?\s*)?F\d+(?:\s*(?:,|and)\s*F\d+)*\)", re.I)
 _NUM = re.compile(r"\d[\d,]*(?:\.\d+)?%?")
 
 
 def _unverified_numbers(text: str, fact_texts: list[str]) -> list[str]:
     """Numbers in an insight that don't appear in any fact it cites (a cheap hallucination check)."""
     pool = " ".join(fact_texts)
-    return [n for n in _NUM.findall(text) if n.rstrip("%") not in pool and len(n.rstrip("%")) > 1]
+    found = (n.rstrip(",%") for n in _NUM.findall(text))  # "169,650," at a clause end is still 169,650
+    return [n for n in found if len(n) > 1 and n not in pool]
 
 
 def _fallback_draft(facts: list[dict], stats: dict, a: dict) -> BriefDraft:
