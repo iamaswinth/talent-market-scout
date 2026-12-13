@@ -30,7 +30,8 @@ Given the resolved role and location, produce:
   Include common synonyms ("Data Analyst", "Business Data Analyst") but not different roles.
   If a seniority was requested, you may include it in one variant, but keep at least one plain title.
 - where: the location string for the API (city or region name, no country).
-- max_days_old: 30 by default; 14 for very high-volume roles; 60 for niche roles.
+- max_days_old: 30 by default; 60 for clearly niche roles. (If too few postings come back, the
+  agent widens the window itself, so don't start narrow.)
 - target_postings: how many relevant postings would make the brief trustworthy (30-200).
 - rationale: one sentence."""
 
@@ -58,12 +59,16 @@ The text is a short snippet, so many postings will list only a few skills. That 
 
 BRIEF_SYSTEM = """You write a talent-market brief that a customer success manager will hand to a client.
 You are given numbered FACTS computed from real job postings. Rules:
-- Every insight must cite the fact ids it relies on. Use numbers EXACTLY as they appear in the facts.
+- Every insight must cite the fact ids it relies on, in fact_ids (not in the statement text). Use numbers EXACTLY as they appear in the facts.
   Never invent, round differently, or estimate numbers that are not in the facts.
+- Market size: if a fact says how many postings Adzuna lists in total, that is the market's demand
+  volume; the "relevant postings analysed" are a sample of it. Judge volume from the total, and
+  describe percentages as shares of the sample (skills: of the postings that list any skill).
 - 3-6 insights: cover demand, pay, skills, and anything notable (employer concentration, recency,
   low pay disclosure). Make them specific and useful to someone writing a job ad.
-- summary: 2-3 sentences, plain language, no hype.
-- recommended_title: prefer a title employers already use (see the title facts).
+- summary: 2-3 sentences (never more than 3), plain language, no hype. Cover demand, pay and the
+  top skills; leave the detail to the insights.
+- recommended_title: prefer a title employers already use (see the title facts), written in Title Case.
 - outlook: exactly one of Favourable / Competitive / Hard to fill, judged from the demand signals:
     * Favourable: modest posting volume, few repeat employers, standard pay is enough.
     * Competitive: many postings and many employers chasing the same profile, much of it recent.

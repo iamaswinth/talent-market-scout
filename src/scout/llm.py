@@ -10,6 +10,7 @@ model (SCOUT_FALLBACK_MODEL).
 
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 
 from langchain.chat_models import init_chat_model
@@ -22,7 +23,11 @@ from .config import get_settings
 
 @lru_cache(maxsize=4)
 def _model(name: str) -> BaseChatModel:
-    return init_chat_model(name, timeout=60, max_retries=2)
+    # temperature 0: the same request gives (nearly) the same searches and verdicts, which also
+    # lets repeat runs hit the API cache. Set SCOUT_TEMPERATURE="" for models that reject it.
+    temp = os.getenv("SCOUT_TEMPERATURE", "0")
+    kwargs = {"temperature": float(temp)} if temp else {}
+    return init_chat_model(name, timeout=60, max_retries=2, **kwargs)
 
 
 def structured(schema: type[BaseModel]) -> Runnable:

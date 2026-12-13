@@ -20,6 +20,8 @@ def test_clear_request_goes_straight_through(runner):
     assert all(i["fact_ids"] and i["confidence"] in {"High", "Medium", "Low"} for i in b["insights"])
     assert any("cited no valid fact" in n for n in b["run_notes"]["assumptions"])
     assert "# Talent market brief" in r["markdown"]
+    assert b["market_stats"]["market_volume"]["available"] == 60
+    assert b["facts"][0]["kind"] == "market_volume"
 
 
 def test_ambiguous_request_pauses_and_resumes(runner):
