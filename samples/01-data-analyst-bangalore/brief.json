@@ -1,0 +1,441 @@
+{
+  "role": "Data Analyst",
+  "location": "Bangalore",
+  "country": "in",
+  "generated_at": "2026-12-13T16:26:43+00:00",
+  "summary": "There is strong demand for Data Analysts in Bangalore with 63 postings in the last 30 days, and over half of the relevant postings were recent within the last week. Pay disclosure is limited but indicates a median salary of ₹16.0 lakh per year. Key skills sought include SQL, Power BI, and Data Analytics, with some demand for Python and Artificial Intelligence.",
+  "insights": [
+    {
+      "statement": "There were 63 total postings for Data Analysts in Bangalore in the last 30 days, with 36 relevant postings analysed, indicating high demand in this market.",
+      "confidence": "High",
+      "postings_count": 36,
+      "fact_ids": [
+        "F1",
+        "F2"
+      ]
+    },
+    {
+      "statement": "53% of the relevant postings were posted in the last 7 days, showing that demand is very recent and ongoing.",
+      "confidence": "High",
+      "postings_count": 36,
+      "fact_ids": [
+        "F3"
+      ]
+    },
+    {
+      "statement": "31 distinct employers are hiring for Data Analysts, with the top 5 employers accounting for 28% of postings, indicating a moderately concentrated but diverse employer base.",
+      "confidence": "High",
+      "postings_count": 36,
+      "fact_ids": [
+        "F4",
+        "F5"
+      ]
+    },
+    {
+      "statement": "Only 8% of postings disclosed pay, but the median disclosed salary was ₹16.0 lakh per year, with the middle 50% range between ₹15.2 lakh and ₹17.8 lakh.",
+      "confidence": "Low",
+      "postings_count": 3,
+      "fact_ids": [
+        "F7",
+        "F8"
+      ]
+    },
+    {
+      "statement": "Among postings listing skills, SQL was mentioned in 42%, Power BI and Data Analytics each in 25%, while Python and Artificial Intelligence were less commonly cited at 17%.",
+      "confidence": "Low",
+      "postings_count": 12,
+      "fact_ids": [
+        "F9",
+        "F10",
+        "F11",
+        "F12",
+        "F13",
+        "F14"
+      ]
+    }
+  ],
+  "recommendations": {
+    "job_title": "Data Analyst",
+    "salary_band": null,
+    "salary_band_converted": null,
+    "top_skills": [
+      "SQL",
+      "Power BI",
+      "Data Analytics",
+      "Python",
+      "Artificial Intelligence"
+    ]
+  },
+  "hiring_outlook": {
+    "rating": "Competitive",
+    "reason": "High posting volume (63), many employers (31), and over half of postings recent (53%) indicate strong and current demand."
+  },
+  "market_stats": {
+    "demand": {
+      "postings": 36,
+      "distinct_employers": 31,
+      "posted_last_7_days": 19,
+      "posted_last_30_days": 36,
+      "median_age_days": 5.8,
+      "top_employers": [
+        {
+          "name": "Target",
+          "postings": 2
+        },
+        {
+          "name": "BlackRock",
+          "postings": 2
+        },
+        {
+          "name": "Smiths Detection",
+          "postings": 2
+        },
+        {
+          "name": "Euromonitor",
+          "postings": 2
+        },
+        {
+          "name": "Eurofins GSC IT DC",
+          "postings": 2
+        },
+        {
+          "name": "Cisco",
+          "postings": 1
+        },
+        {
+          "name": "Future Standard",
+          "postings": 1
+        },
+        {
+          "name": "Stanley Black and Decker",
+          "postings": 1
+        }
+      ],
+      "top_locations": [
+        {
+          "name": "Bangalore, Karnataka",
+          "postings": 31
+        },
+        {
+          "name": "Richmond Town, Bangalore",
+          "postings": 3
+        },
+        {
+          "name": "Koramangala, Bangalore",
+          "postings": 1
+        },
+        {
+          "name": "Ramakrishna Hegde Nagar, Bangalore",
+          "postings": 1
+        }
+      ],
+      "top_titles": [
+        {
+          "title": "Data Analyst",
+          "postings": 10
+        },
+        {
+          "title": "Senior Data Analyst",
+          "postings": 7
+        },
+        {
+          "title": "Sr. Data Analyst",
+          "postings": 2
+        },
+        {
+          "title": "Analyst, Data Management",
+          "postings": 2
+        },
+        {
+          "title": "Senior Analyst/Associate - Data Analyst",
+          "postings": 1
+        },
+        {
+          "title": "Clinical Data Analyst II",
+          "postings": 1
+        },
+        {
+          "title": "Lead, Digital Governance and IT Data Analyst",
+          "postings": 1
+        },
+        {
+          "title": "Data Analyst II",
+          "postings": 1
+        }
+      ],
+      "contract_time": {
+        "unspecified": 23,
+        "full_time": 13
+      }
+    },
+    "salary": {
+      "currency": "INR",
+      "period": "annual",
+      "postings": 36,
+      "disclosed": 3,
+      "disclosure_share": 0.083,
+      "excluded_predicted": 0,
+      "missing": 33,
+      "excluded_outliers": 0,
+      "periods_detected": {
+        "annual": 3
+      },
+      "median": 1600000,
+      "p25": 1525000,
+      "p75": 1775000,
+      "min": 1450000,
+      "max": 1950000
+    },
+    "skills": {
+      "postings_with_extraction": 36,
+      "postings_listing_skills": 12,
+      "top_skills": [
+        {
+          "skill": "SQL",
+          "postings": 5,
+          "share": 0.417
+        },
+        {
+          "skill": "Power BI",
+          "postings": 3,
+          "share": 0.25
+        },
+        {
+          "skill": "Data Analytics",
+          "postings": 3,
+          "share": 0.25
+        },
+        {
+          "skill": "Python",
+          "postings": 2,
+          "share": 0.167
+        },
+        {
+          "skill": "Artificial Intelligence",
+          "postings": 2,
+          "share": 0.167
+        },
+        {
+          "skill": "PL/SQL",
+          "postings": 1,
+          "share": 0.083
+        },
+        {
+          "skill": "PySpark",
+          "postings": 1,
+          "share": 0.083
+        },
+        {
+          "skill": "SAS",
+          "postings": 1,
+          "share": 0.083
+        },
+        {
+          "skill": "Power Platform",
+          "postings": 1,
+          "share": 0.083
+        },
+        {
+          "skill": "Business Intelligence",
+          "postings": 1,
+          "share": 0.083
+        },
+        {
+          "skill": "Ind AS 109",
+          "postings": 1,
+          "share": 0.083
+        },
+        {
+          "skill": "Expected Credit Loss",
+          "postings": 1,
+          "share": 0.083
+        },
+        {
+          "skill": "BI",
+          "postings": 1,
+          "share": 0.083
+        },
+        {
+          "skill": "Data warehousing",
+          "postings": 1,
+          "share": 0.083
+        },
+        {
+          "skill": "DAX",
+          "postings": 1,
+          "share": 0.083
+        }
+      ]
+    },
+    "max_days_old": 30,
+    "market_volume": {
+      "title": "Data Analyst",
+      "available": 63,
+      "window_days": 30
+    },
+    "relevance": {
+      "analysed": 51,
+      "relevant": 36,
+      "judged_irrelevant": 15,
+      "unverified": 0
+    }
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "kind": "market_volume",
+      "statement": "Adzuna lists 63 postings titled 'Data Analyst' in the last 30 days (all employers, before our relevance check)",
+      "postings_count": 63,
+      "confidence": "High"
+    },
+    {
+      "id": "F2",
+      "kind": "volume",
+      "statement": "36 relevant postings analysed from the last 30 days",
+      "postings_count": 36,
+      "confidence": "High"
+    },
+    {
+      "id": "F3",
+      "kind": "recency",
+      "statement": "19 of 36 postings (53%) were posted in the last 7 days",
+      "postings_count": 36,
+      "confidence": "High"
+    },
+    {
+      "id": "F4",
+      "kind": "employers",
+      "statement": "31 distinct employers are hiring",
+      "postings_count": 36,
+      "confidence": "High"
+    },
+    {
+      "id": "F5",
+      "kind": "employers",
+      "statement": "Top hiring employers: Target (2), BlackRock (2), Smiths Detection (2), Euromonitor (2), Eurofins GSC IT DC (2); the top 5 account for 28% of postings",
+      "postings_count": 36,
+      "confidence": "High"
+    },
+    {
+      "id": "F6",
+      "kind": "titles",
+      "statement": "Most common titles: 'Data Analyst' (10), 'Senior Data Analyst' (7), 'Sr. Data Analyst' (2), 'Analyst, Data Management' (2)",
+      "postings_count": 36,
+      "confidence": "High"
+    },
+    {
+      "id": "F7",
+      "kind": "salary_disclosure",
+      "statement": "3 of 36 postings (8%) disclose pay (0 had only an Adzuna-estimated salary and were excluded)",
+      "postings_count": 36,
+      "confidence": "High"
+    },
+    {
+      "id": "F8",
+      "kind": "salary",
+      "statement": "Disclosed pay: median ₹16.0 lakh per year, middle 50% ₹15.2 lakh–₹17.8 lakh (INR, annualised)",
+      "postings_count": 3,
+      "disclosure_share": 0.083,
+      "confidence": "Low"
+    },
+    {
+      "id": "F9",
+      "kind": "skill_coverage",
+      "statement": "12 of 36 posting snippets name at least one specific skill (Adzuna returns only the first 500 characters of each posting)",
+      "postings_count": 36,
+      "confidence": "High"
+    },
+    {
+      "id": "F10",
+      "kind": "skill",
+      "statement": "SQL is named in 5 of 12 postings that list skills (42%)",
+      "postings_count": 12,
+      "mentions": 5,
+      "confidence": "Medium"
+    },
+    {
+      "id": "F11",
+      "kind": "skill",
+      "statement": "Power BI is named in 3 of 12 postings that list skills (25%)",
+      "postings_count": 12,
+      "mentions": 3,
+      "confidence": "Medium"
+    },
+    {
+      "id": "F12",
+      "kind": "skill",
+      "statement": "Data Analytics is named in 3 of 12 postings that list skills (25%)",
+      "postings_count": 12,
+      "mentions": 3,
+      "confidence": "Medium"
+    },
+    {
+      "id": "F13",
+      "kind": "skill",
+      "statement": "Python is named in 2 of 12 postings that list skills (17%)",
+      "postings_count": 12,
+      "mentions": 2,
+      "confidence": "Low"
+    },
+    {
+      "id": "F14",
+      "kind": "skill",
+      "statement": "Artificial Intelligence is named in 2 of 12 postings that list skills (17%)",
+      "postings_count": 12,
+      "mentions": 2,
+      "confidence": "Low"
+    }
+  ],
+  "run_notes": {
+    "questions_and_answers": [],
+    "searches": [
+      {
+        "attempt": 1,
+        "args": {
+          "title": "Data Analyst",
+          "location": "Bangalore",
+          "country": "in",
+          "max_days_old": 30,
+          "pages": 4
+        },
+        "returned": 50,
+        "total_available": 63
+      },
+      {
+        "attempt": 1,
+        "args": {
+          "title": "Business Data Analyst",
+          "location": "Bangalore",
+          "country": "in",
+          "max_days_old": 30,
+          "pages": 2
+        },
+        "returned": 2,
+        "total_available": 2
+      },
+      {
+        "attempt": 1,
+        "args": {
+          "title": "Data Analytics Specialist",
+          "location": "Bangalore",
+          "country": "in",
+          "max_days_old": 30,
+          "pages": 1
+        },
+        "returned": 1,
+        "total_available": 1
+      }
+    ],
+    "postings_fetched": 53,
+    "postings_after_dedupe": 51,
+    "postings_analysed": 51,
+    "postings_relevant": 36,
+    "fetch_retries_used": 0,
+    "assumptions": [
+      "The relevance check removed 15 of 51 postings as not matching the role.",
+      "Adzuna lists 63 postings for 'Data Analyst'; this run analysed a sample of 51 (the newest), to stay within the API budget.",
+      "Only 3 postings disclosed pay (need 5); no salary band recommended."
+    ],
+    "errors": []
+  }
+}

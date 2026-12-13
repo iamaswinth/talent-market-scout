@@ -1,0 +1,485 @@
+{
+  "role": "Software Engineer",
+  "location": "Texas",
+  "country": "us",
+  "generated_at": "2026-12-13T16:27:11+00:00",
+  "summary": "There is strong demand for Software Engineers in Texas, with 1258 postings in the last 30 days and 88% of relevant postings posted within the last week. Median disclosed pay is $148,750 per year. Top skills include Python, Java, C#, JavaScript, and AWS, each appearing in 8-12% of postings that list skills.",
+  "insights": [
+    {
+      "statement": "There were 1258 postings for Software Engineers in Texas in the last 30 days, indicating high demand in this market.",
+      "confidence": "High",
+      "postings_count": 1258,
+      "fact_ids": [
+        "F1"
+      ]
+    },
+    {
+      "statement": "88% of the 121 relevant postings were posted in the last 7 days, showing very recent and active hiring.",
+      "confidence": "High",
+      "postings_count": 121,
+      "fact_ids": [
+        "F3"
+      ]
+    },
+    {
+      "statement": "Median disclosed salary is $148,750 per year, with the middle 50% ranging from $129,025 to $169,650, indicating competitive pay.",
+      "confidence": "High",
+      "postings_count": 36,
+      "fact_ids": [
+        "F7",
+        "F8"
+      ]
+    },
+    {
+      "statement": "Top hiring employers include Oracle (8 postings), Pinnacle Technical Resources (7), IBM (6), Dell (5), and Deloitte (5), together accounting for 26% of postings, showing some employer concentration.",
+      "confidence": "High",
+      "postings_count": 121,
+      "fact_ids": [
+        "F5"
+      ]
+    },
+    {
+      "statement": "Among postings listing skills, Python (12%), Java (11%), C# (9%), JavaScript (9%), and AWS (8%) are the most commonly requested technical skills.",
+      "confidence": "Medium",
+      "postings_count": 64,
+      "fact_ids": [
+        "F10",
+        "F11",
+        "F12",
+        "F13",
+        "F14"
+      ]
+    }
+  ],
+  "recommendations": {
+    "job_title": "Software Engineer",
+    "salary_band": {
+      "currency": "USD",
+      "period": "annual",
+      "low": 129025.0,
+      "high": 169650.0,
+      "basis": "Middle 50% of 36 disclosed salaries (annualised)"
+    },
+    "salary_band_converted": null,
+    "top_skills": [
+      "Python",
+      "Java",
+      "C#",
+      "JavaScript",
+      "AWS",
+      "Generative AI"
+    ]
+  },
+  "hiring_outlook": {
+    "rating": "Competitive",
+    "reason": "High volume of postings (1258), many employers (72), and 88% of postings are recent, indicating strong competition for talent."
+  },
+  "market_stats": {
+    "demand": {
+      "postings": 121,
+      "distinct_employers": 72,
+      "posted_last_7_days": 107,
+      "posted_last_30_days": 121,
+      "median_age_days": 1.3,
+      "top_employers": [
+        {
+          "name": "Oracle",
+          "postings": 8
+        },
+        {
+          "name": "Pinnacle Technical Resources",
+          "postings": 7
+        },
+        {
+          "name": "IBM",
+          "postings": 6
+        },
+        {
+          "name": "Dell",
+          "postings": 5
+        },
+        {
+          "name": "Deloitte",
+          "postings": 5
+        },
+        {
+          "name": "CTG",
+          "postings": 5
+        },
+        {
+          "name": "Revature",
+          "postings": 5
+        },
+        {
+          "name": "Amazon",
+          "postings": 3
+        }
+      ],
+      "top_locations": [
+        {
+          "name": "Highland Park, Dallas",
+          "postings": 16
+        },
+        {
+          "name": "Austin, Travis County",
+          "postings": 13
+        },
+        {
+          "name": "Plano, Collin County",
+          "postings": 11
+        },
+        {
+          "name": "Irving, Dallas",
+          "postings": 6
+        },
+        {
+          "name": "Houston, Harris County",
+          "postings": 5
+        }
+      ],
+      "top_titles": [
+        {
+          "title": "Mobile Developer - Project Software Engineer III",
+          "postings": 5
+        },
+        {
+          "title": "Entry Level Software Developer",
+          "postings": 5
+        },
+        {
+          "title": "Application Developer",
+          "postings": 5
+        },
+        {
+          "title": "Software Developer 2",
+          "postings": 3
+        },
+        {
+          "title": "Software Developer 3",
+          "postings": 3
+        },
+        {
+          "title": "AI Coding Tools Expert Contributor - Software Developers & Engineers (Remote, Freelance)",
+          "postings": 3
+        },
+        {
+          "title": "Lead Software Engineer",
+          "postings": 2
+        },
+        {
+          "title": ".Net Application Developer (Hybrid :: 3 Days in office)",
+          "postings": 2
+        }
+      ],
+      "contract_time": {
+        "full_time": 59,
+        "unspecified": 62
+      }
+    },
+    "salary": {
+      "currency": "USD",
+      "period": "annual",
+      "postings": 121,
+      "disclosed": 36,
+      "disclosure_share": 0.298,
+      "excluded_predicted": 85,
+      "missing": 0,
+      "excluded_outliers": 0,
+      "periods_detected": {
+        "annual": 35,
+        "hourly": 1
+      },
+      "median": 148750,
+      "p25": 129025,
+      "p75": 169650,
+      "min": 78832,
+      "max": 211850
+    },
+    "skills": {
+      "postings_with_extraction": 121,
+      "postings_listing_skills": 64,
+      "top_skills": [
+        {
+          "skill": "Python",
+          "postings": 8,
+          "share": 0.125
+        },
+        {
+          "skill": "Java",
+          "postings": 7,
+          "share": 0.109
+        },
+        {
+          "skill": "C#",
+          "postings": 6,
+          "share": 0.094
+        },
+        {
+          "skill": "JavaScript",
+          "postings": 6,
+          "share": 0.094
+        },
+        {
+          "skill": "AWS",
+          "postings": 5,
+          "share": 0.078
+        },
+        {
+          "skill": "Generative AI",
+          "postings": 5,
+          "share": 0.078
+        },
+        {
+          "skill": "Advanced analytics",
+          "postings": 5,
+          "share": 0.078
+        },
+        {
+          "skill": "Red Hat",
+          "postings": 5,
+          "share": 0.078
+        },
+        {
+          "skill": "AI",
+          "postings": 5,
+          "share": 0.078
+        },
+        {
+          "skill": "Cloud",
+          "postings": 5,
+          "share": 0.078
+        },
+        {
+          "skill": "NET",
+          "postings": 4,
+          "share": 0.062
+        },
+        {
+          "skill": "React",
+          "postings": 4,
+          "share": 0.062
+        },
+        {
+          "skill": "Azure",
+          "postings": 4,
+          "share": 0.062
+        },
+        {
+          "skill": "Angular",
+          "postings": 3,
+          "share": 0.047
+        },
+        {
+          "skill": "CSS",
+          "postings": 3,
+          "share": 0.047
+        }
+      ]
+    },
+    "max_days_old": 30,
+    "market_volume": {
+      "title": "Software Engineer",
+      "available": 1258,
+      "window_days": 30
+    },
+    "relevance": {
+      "analysed": 122,
+      "relevant": 121,
+      "judged_irrelevant": 1,
+      "unverified": 0
+    }
+  },
+  "facts": [
+    {
+      "id": "F1",
+      "kind": "market_volume",
+      "statement": "Adzuna lists 1258 postings titled 'Software Engineer' in the last 30 days (all employers, before our relevance check)",
+      "postings_count": 1258,
+      "confidence": "High"
+    },
+    {
+      "id": "F2",
+      "kind": "volume",
+      "statement": "121 relevant postings analysed from the last 30 days",
+      "postings_count": 121,
+      "confidence": "High"
+    },
+    {
+      "id": "F3",
+      "kind": "recency",
+      "statement": "107 of 121 postings (88%) were posted in the last 7 days",
+      "postings_count": 121,
+      "confidence": "High"
+    },
+    {
+      "id": "F4",
+      "kind": "employers",
+      "statement": "72 distinct employers are hiring",
+      "postings_count": 121,
+      "confidence": "High"
+    },
+    {
+      "id": "F5",
+      "kind": "employers",
+      "statement": "Top hiring employers: Oracle (8), Pinnacle Technical Resources (7), IBM (6), Dell (5), Deloitte (5); the top 5 account for 26% of postings",
+      "postings_count": 121,
+      "confidence": "High"
+    },
+    {
+      "id": "F6",
+      "kind": "titles",
+      "statement": "Most common titles: 'Mobile Developer - Project Software Engineer III' (5), 'Entry Level Software Developer' (5), 'Application Developer' (5), 'Software Developer 2' (3)",
+      "postings_count": 121,
+      "confidence": "High"
+    },
+    {
+      "id": "F7",
+      "kind": "salary_disclosure",
+      "statement": "36 of 121 postings (30%) disclose pay (85 had only an Adzuna-estimated salary and were excluded)",
+      "postings_count": 121,
+      "confidence": "High"
+    },
+    {
+      "id": "F8",
+      "kind": "salary",
+      "statement": "Disclosed pay: median $148,750 per year, middle 50% $129,025–$169,650 (USD, annualised)",
+      "postings_count": 36,
+      "disclosure_share": 0.298,
+      "confidence": "High"
+    },
+    {
+      "id": "F9",
+      "kind": "skill_coverage",
+      "statement": "64 of 121 posting snippets name at least one specific skill (Adzuna returns only the first 500 characters of each posting)",
+      "postings_count": 121,
+      "confidence": "High"
+    },
+    {
+      "id": "F10",
+      "kind": "skill",
+      "statement": "Python is named in 8 of 64 postings that list skills (12%)",
+      "postings_count": 64,
+      "mentions": 8,
+      "confidence": "Medium"
+    },
+    {
+      "id": "F11",
+      "kind": "skill",
+      "statement": "Java is named in 7 of 64 postings that list skills (11%)",
+      "postings_count": 64,
+      "mentions": 7,
+      "confidence": "Medium"
+    },
+    {
+      "id": "F12",
+      "kind": "skill",
+      "statement": "C# is named in 6 of 64 postings that list skills (9%)",
+      "postings_count": 64,
+      "mentions": 6,
+      "confidence": "Medium"
+    },
+    {
+      "id": "F13",
+      "kind": "skill",
+      "statement": "JavaScript is named in 6 of 64 postings that list skills (9%)",
+      "postings_count": 64,
+      "mentions": 6,
+      "confidence": "Medium"
+    },
+    {
+      "id": "F14",
+      "kind": "skill",
+      "statement": "AWS is named in 5 of 64 postings that list skills (8%)",
+      "postings_count": 64,
+      "mentions": 5,
+      "confidence": "Medium"
+    },
+    {
+      "id": "F15",
+      "kind": "skill",
+      "statement": "Generative AI is named in 5 of 64 postings that list skills (8%)",
+      "postings_count": 64,
+      "mentions": 5,
+      "confidence": "Medium"
+    },
+    {
+      "id": "F16",
+      "kind": "skill",
+      "statement": "Advanced analytics is named in 5 of 64 postings that list skills (8%)",
+      "postings_count": 64,
+      "mentions": 5,
+      "confidence": "Medium"
+    },
+    {
+      "id": "F17",
+      "kind": "skill",
+      "statement": "Red Hat is named in 5 of 64 postings that list skills (8%)",
+      "postings_count": 64,
+      "mentions": 5,
+      "confidence": "Medium"
+    }
+  ],
+  "run_notes": {
+    "questions_and_answers": [
+      {
+        "round": 1,
+        "question": "Which engineering discipline is the role?",
+        "answer": "Software Engineer"
+      },
+      {
+        "round": 1,
+        "question": "Do you want to search for jobs in the whole Texas state or a specific city?",
+        "answer": "Whole Texas region"
+      }
+    ],
+    "searches": [
+      {
+        "attempt": 1,
+        "args": {
+          "title": "Software Engineer",
+          "location": "Texas",
+          "country": "us",
+          "max_days_old": 30,
+          "pages": 4
+        },
+        "returned": 50,
+        "total_available": 1258
+      },
+      {
+        "attempt": 1,
+        "args": {
+          "title": "Software Developer",
+          "location": "Texas",
+          "country": "us",
+          "max_days_old": 30,
+          "pages": 4
+        },
+        "returned": 50,
+        "total_available": 242
+      },
+      {
+        "attempt": 1,
+        "args": {
+          "title": "Application Developer",
+          "location": "Texas",
+          "country": "us",
+          "max_days_old": 30,
+          "pages": 2
+        },
+        "returned": 50,
+        "total_available": 132
+      }
+    ],
+    "postings_fetched": 150,
+    "postings_after_dedupe": 139,
+    "postings_analysed": 122,
+    "postings_relevant": 121,
+    "fetch_retries_used": 0,
+    "assumptions": [
+      "User approved the search plan.",
+      "The relevance check removed 1 of 122 postings as not matching the role.",
+      "Adzuna lists 1258 postings for 'Software Engineer'; this run analysed a sample of 122 (the newest), to stay within the API budget."
+    ],
+    "errors": []
+  }
+}
