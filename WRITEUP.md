@@ -41,16 +41,22 @@ A LangGraph **Store** (SQLite) remembers each user's preferred currency across r
 
 ## Failure modes (honest)
 
-- **No supply data.** Postings measure demand, not how many candidates exist. "Hard to fill" vs
-  "Competitive" is inferred from volume, recency and employer spread; it is a judgement, not a measurement.
-- **Snippets, not full postings.** Adzuna returns about 500 characters per posting, so skill shares are
-  undercounts. They are good for ranking, weak as absolute percentages.
-- **Pay is often undisclosed.** When only a minority of postings publish pay, the band describes those
-  employers. I exclude Adzuna's *estimated* salaries, which makes the sample smaller but honest.
-- **Pay-period detection is a heuristic.** Hourly and monthly figures are recognised by their size; an
-  unusually low annual salary can be misread as monthly.
-- **Relevance depends on the LLM** for edge cases (e.g. "Data Analyst" vs "Data Entry Analyst"). The title
-  filter catches the obvious noise, and the model decides the rest.
+What I saw in the two sample runs:
+
+- **Snippets, not full postings.** Adzuna returns exactly 500 characters per posting, often just the company
+  introduction. Only 12 of 36 relevant Bangalore postings named any skill. I measure skill shares against the
+  postings that name skills and say so, but the skill picture is thin, and the brief tags it Low.
+- **Pay is often undisclosed.** In Bangalore only 3 of 36 postings published pay, so the agent refused to
+  recommend a band. In Texas, 85 of 121 postings carried only an Adzuna *estimated* salary. I exclude those,
+  which leaves an honest sample of 36.
+- **No supply data.** Postings measure demand, not how many candidates exist. Both samples came out
+  "Competitive" on demand signals (volume, recency, employer spread). It is a judgement, not a measurement.
+- **Big employers dominate small samples.** In one Austin run Oracle had 27 of 84 postings, which pulled the
+  salary band toward Oracle's pay ranges. The brief shows employer concentration so a reader can judge this.
+- **The model isn't fully repeatable.** Even at temperature 0, the order of quick-pick options changed between
+  runs. Code-side guardrails (country pinning, call caps, re-assessment, the two-round cap) keep the flow
+  stable, but a scripted answer like "option 2" can mean something different next time.
+- **Pay-period detection is a heuristic.** An unusually low annual salary can be misread as monthly.
 - **Paused runs live in memory.** A restart loses them; production would use `PostgresSaver`.
 
 ## What's next

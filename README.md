@@ -171,7 +171,7 @@ uv run uvicorn scout.web:app
 # open http://localhost:8000
 ```
 
-**Tests:** 20 tests run offline, with a fake LLM and a fake jobs API.
+**Tests:** 22 tests run offline, with a fake LLM and a fake jobs API.
 
 ```bash
 uv run pytest
@@ -214,3 +214,16 @@ samples/        two real runs
 - **Paused runs live in memory.** `MemorySaver` loses paused runs if the process restarts (preferences
   survive, because they're in the SQLite store). A production setup would use `SqliteSaver` or `PostgresSaver`.
 - **Currency conversion** uses fixed reference rates, not live FX.
+- **Big employers dominate small samples.** If one employer posts many similar roles, its pay ranges pull
+  the median toward its own. The brief shows employer concentration so a reader can judge this.
+- **Adzuna's coverage varies by country.** It lists far fewer Indian postings than US ones (63 Data
+  Analyst postings in Bangalore over 30 days, vs 1,258 Software Engineer postings in Texas).
+
+## API budget
+
+Each Adzuna page of 50 results is one API call. Two things keep usage low:
+- **Response cache:** identical searches are served from `.data/adzuna_cache/` for 24 hours
+  (`SCOUT_CACHE_HOURS`), so re-running a request costs no calls. With temperature 0 the model makes the
+  same searches for the same request, so repeats hit the cache.
+- **Caps:** `SCOUT_MAX_TOOL_CALLS` (searches per attempt) and `SCOUT_MAX_PAGES_PER_CALL`. The samples were
+  made with 3 and 1 (at most 9 calls per run, usually 3), because the key was on a 25-call trial.
