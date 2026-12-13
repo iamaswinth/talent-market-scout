@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Talent Market Scout</title>
+<style>
+  :root {
+    --bg: #f6f7fb; --card: #fff; --ink: #1d2233; --muted: #5d6478; --line: #e2e5ee;
+    --accent: #4f46e5; --accent-soft: #eef0ff; --warn: #b45309; --warn-soft: #fff7e6; --err: #b91c1c;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
+  header { padding: 20px 28px; border-bottom: 1px solid var(--line); background: var(--card); }
+  header h1 { margin: 0; font-size: 20px; }
+  header p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+  main { max-width: 1180px; margin: 0 auto; padding: 24px 28px; display: grid; grid-template-columns: 360px 1fr; gap: 24px; align-items: start; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-bottom: 18px; }
+  .card h2 { font-size: 15px; margin: 0 0 12px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
+  input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fff; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .check { display: flex; gap: 8px; align-items: center; margin-top: 12px; font-size: 14px; color: var(--ink); }
+  .check input { width: auto; }
+  button { margin-top: 14px; padding: 9px 16px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  button.secondary { background: var(--accent-soft); color: var(--accent); }
+  button:disabled { opacity: .5; cursor: default; }
+  .examples { font-size: 13px; color: var(--muted); margin-top: 10px; }
+  .examples a { color: var(--accent); cursor: pointer; text-decoration: none; margin-right: 8px; }
+  ol.steps { margin: 0; padding-left: 20px; font-size: 13.5px; }
+  ol.steps li { margin: 3px 0; }
+  ol.steps li.sub { list-style: none; margin-left: -4px; color: var(--muted); }
+  .status { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  .spinner { display: inline-block; width: 10px; height: 10px; border: 2px solid var(--accent); border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; margin-right: 6px; vertical-align: -1px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .pause { border-color: #f5c56b; background: var(--warn-soft); }
+  .pause h2 { color: var(--warn); }
+  .q { margin: 12px 0; }
+  .q .text { font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+  .chip { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font-size: 13px; cursor: pointer; }
+  .chip.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .error { color: var(--err); font-size: 14px; }
+  #brief { font-size: 14.5px; }
+  #brief h1 { font-size: 22px; margin-top: 0; }
+  #brief h2 { font-size: 17px; margin-top: 26px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+  #brief table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 13.5px; }
+  #brief th, #brief td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  #brief th { background: #f9fafc; }
+  .downloads a { margin-right: 12px; color: var(--accent); font-size: 14px; }
+  details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+  .empty { color: var(--muted); text-align: center; padding: 60px 20px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Talent Market Scout</h1>
+  <p>Hiring request in, evidence-backed market brief out. Built with LangGraph; data from live Adzuna postings.</p>
+</header>
+<main>
+  <section>
+    <div class="card">
+      <h2>Hiring request</h2>
+      <form id="form">
+        <label for="role">Role *</label>
+        <input id="role" required placeholder="e.g. Data Analyst">
+        <label for="location">Location *</label>
+        <input id="location" required placeholder="e.g. Bangalore">
+        <div class="row">
+          <div><label for="seniority">Seniority</label><input id="seniority" placeholder="optional"></div>
+          <div><label for="work_mode">Work mode</label>
+            <select id="work_mode"><option value="">any</option><option>remote</option><option>onsite</option><option>hybrid</option></select></div>
+        </div>
+        <div class="row">
+          <div><label for="currency">Show pay in</label><input id="currency" placeholder="e.g. USD (remembered)"></div>
+          <div><label for="notes">Notes</label><input id="notes" placeholder="optional"></div>
+        </div>
+        <label class="check"><input type="checkbox" id="review_plan"> Let me approve the search plan first</label>
+        <button id="go" type="submit">Run scout</button>
+        <div class="examples">Try: <a data-r="Data Analyst" data-l="Bangalore">Data Analyst, Bangalore</a><a data-r="Engineer" data-l="Texas">Engineer, Texas</a></div>
+      </form>
+    </div>
+
+    <div class="card" id="progressCard" hidden>
+      <h2>Agent steps</h2>
+      <div class="status" id="status"></div>
+      <ol class="steps" id="steps"></ol>
+    </div>
+
+    <div class="card">
+      <details id="graphBox">
+        <summary>How the agent works (graph)</summary>
+        <pre class="mermaid" id="graph" style="background:none"></pre>
+      </details>
+    </div>
+  </section>
+
+  <section>
+    <div class="card pause" id="pauseCard" hidden></div>
+    <div class="card" id="briefCard">
+      <div class="empty" id="emptyState">Run a request to see its market brief here.</div>
+      <div class="downloads" id="downloads" hidden></div>
+      <div id="brief"></div>
+    </div>
+  </section>
+</main>
+
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: false, theme: "neutral" });
+
+const $ = (id) => document.getElementById(id);
+const userId = localStorage.scoutUser || (localStorage.scoutUser = "u-" + Math.random().toString(36).slice(2, 10));
+let threadId = null, timer = null, shownSteps = 0;
+
+$("graphBox").addEventListener("toggle", async () => {
+  if (!$("graphBox").open || $("graph").dataset.done) return;
+  $("graph").textContent = await (await fetch("/api/graph")).text();
+  await mermaid.run({ nodes: [$("graph")] });
+  $("graph").dataset.done = "1";
+});
+
+document.querySelectorAll(".examples a").forEach((a) => a.onclick = () => { $("role").value = a.dataset.r; $("location").value = a.dataset.l; });
+
+$("form").onsubmit = async (e) => {
+  e.preventDefault();
+  const body = { user_id: userId, review_plan: $("review_plan").checked };
+  for (const k of ["role", "location", "seniority", "work_mode", "currency", "notes"]) if ($(k).value.trim()) body[k] = $(k).value.trim();
+  reset();
+  const r = await fetch("/api/runs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const data = await r.json();
+  if (!r.ok) { showError(data.detail); return; }
+  threadId = data.thread_id;
+  poll();
+};
+
+function reset() {
+  clearTimeout(timer); shownSteps = 0;
+  $("steps").innerHTML = ""; $("progressCard").hidden = false; $("pauseCard").hidden = true;
+  $("brief").innerHTML = ""; $("downloads").hidden = true; $("emptyState").hidden = false; $("go").disabled = true;
+  setStatus(true, "Starting…");
+}
+
+function setStatus(busy, text) { $("status").innerHTML = (busy ? '<span class="spinner"></span>' : "") + text; }
+function showError(msg) { setStatus(false, `<span class="error">${esc(msg)}</span>`); $("go").disabled = false; }
+function esc(s) { return String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+async function poll() {
+  const job = await (await fetch(`/api/runs/${threadId}`)).json();
+  for (const s of job.steps.slice(shownSteps)) {
+    const li = document.createElement("li");
+    if (s.node === "analyse_batch") li.className = "sub";
+    li.textContent = s.text;
+    $("steps").appendChild(li);
+  }
+  shownSteps = job.steps.length;
+  if (job.status === "running") { setStatus(true, "Working…"); timer = setTimeout(poll, 900); return; }
+  if (job.status === "waiting") { setStatus(false, "⏸ Paused: waiting for you"); renderPause(job.interrupt); return; }
+  if (job.status === "error") { showError(job.error); return; }
+  setStatus(false, "✓ Done"); $("go").disabled = false;
+  $("emptyState").hidden = true;
+  $("brief").innerHTML = job.html;
+  $("downloads").innerHTML = `<a href="/api/runs/${threadId}/brief.json">Download JSON</a><a href="/api/runs/${threadId}/brief.md" target="_blank">Markdown</a>`;
+  $("downloads").hidden = false;
+}
+
+function renderPause(p) {
+  const card = $("pauseCard");
+  card.hidden = false;
+  if (p.kind === "clarify") {
+    card.innerHTML = `<h2>The agent needs a little more detail</h2>
+      <div class="status">Ambiguous: ${esc(p.ambiguities.join(", "))}</div>` +
+      p.questions.map((q) => `<div class="q" data-id="${esc(q.id)}">
+        <div class="text">${esc(q.question)}</div>
+        <div class="chips">${(q.options || []).map((o) => `<span class="chip">${esc(o)}</span>`).join("")}</div>
+        <input placeholder="Pick an option or type your own answer">
+      </div>`).join("") + `<button id="send">Continue</button>`;
+    card.querySelectorAll(".q").forEach((qe) => qe.querySelectorAll(".chip").forEach((c) => c.onclick = () => {
+      qe.querySelectorAll(".chip").forEach((x) => x.classList.remove("on")); c.classList.add("on"); qe.querySelector("input").value = c.textContent;
+    }));
+    $("send").onclick = () => {
+      const ans = {};
+      card.querySelectorAll(".q").forEach((qe) => ans[qe.dataset.id] = qe.querySelector("input").value.trim());
+      resume(ans);
+    };
+  } else {
+    const plan = p.plan;
+    card.innerHTML = `<h2>Approve the search plan?</h2>
+      <div class="status">${esc(plan.rationale)}</div>
+      <label>Job titles (comma-separated)</label><input id="pTitles" value="${esc(plan.title_variants.join(", "))}">
+      <div class="row"><div><label>Location</label><input id="pWhere" value="${esc(plan.where)}"></div>
+      <div><label>Last N days</label><input id="pDays" type="number" min="1" max="90" value="${plan.max_days_old}"></div></div>
+      <button id="approve">Approve and search</button>`;
+    $("approve").onclick = () => {
+      const edited = {
+        title_variants: $("pTitles").value.split(",").map((s) => s.trim()).filter(Boolean),
+        where: $("pWhere").value.trim(), max_days_old: Number($("pDays").value),
+      };
+      const changed = edited.title_variants.join("|") !== plan.title_variants.join("|") || edited.where !== plan.where || edited.max_days_old !== plan.max_days_old;
+      resume(changed ? { action: "edit", plan: edited } : { action: "approve" });
+    };
+  }
+}
+
+async function resume(value) {
+  $("pauseCard").hidden = true;
+  setStatus(true, "Resuming…");
+  const r = await fetch(`/api/runs/${threadId}/resume`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ value }) });
+  if (!r.ok) { showError((await r.json()).detail); return; }
+  poll();
+}
+</script>
+</body>
+</html>
