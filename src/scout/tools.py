@@ -11,8 +11,12 @@ so the graph can broaden, retry, or finish with what it has.
 
 from __future__ import annotations
 
+import hashlib
+import json
 import re
+import time
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -36,10 +40,28 @@ def _retryable(exc: BaseException) -> bool:
 
 
 class AdzunaClient:
-    def __init__(self, app_id: str | None, app_key: str | None, timeout: float = 15.0):
+    """Thin Adzuna client with retries and an on-disk response cache.
+
+    The cache (default 24 h) means re-running the same request, e.g. while testing or
+    demoing, costs no API calls. Keys are never part of the cache key or the cached file.
+    """
+
+    live_calls = 0  # API calls actually made by this process (cache hits excluded)
+
+    def __init__(self, app_id: str | None, app_key: str | None, timeout: float = 15.0,
+                 cache_dir: str | None = None, cache_hours: float = 24):
         if not app_id or not app_key:
             raise JobsAPIError("ADZUNA_APP_ID / ADZUNA_APP_KEY are not set (see .env.example)")
         self.app_id, self.app_key, self.timeout = app_id, app_key, timeout
+        self.cache_dir = Path(cache_dir) if cache_dir and cache_hours > 0 else None
+        self.cache_seconds = cache_hours * 3600
+
+    def _cache_path(self, url: str, params: dict) -> Path | None:
+        if not self.cache_dir:
+            return None
+        public = {k: v for k, v in params.items() if k not in ("app_id", "app_key")}
+        digest = hashlib.sha256(json.dumps([url, public], sort_keys=True).encode()).hexdigest()[:24]
+        return self.cache_dir / f"{digest}.json"
 
     @retry(
         retry=retry_if_exception(_retryable),
@@ -66,8 +88,17 @@ class AdzunaClient:
         }
         if where:  # empty => whole country
             params["where"] = where
+        url = BASE_URL.format(country=country, page=page)
+        cache = self._cache_path(url, params)
+        if cache and cache.exists() and time.time() - cache.stat().st_mtime < self.cache_seconds:
+            return json.loads(cache.read_text())
         try:
-            return self._get(BASE_URL.format(country=country, page=page), params)
+            data = self._get(url, params)
+            AdzunaClient.live_calls += 1
+            if cache:
+                cache.parent.mkdir(parents=True, exist_ok=True)
+                cache.write_text(json.dumps(data))
+            return data
         except httpx.HTTPStatusError as e:
             raise JobsAPIError(f"HTTP {e.response.status_code} from Adzuna") from e
         except httpx.HTTPError as e:
@@ -77,7 +108,7 @@ class AdzunaClient:
 def get_client() -> AdzunaClient:
     """Indirection so tests can replace the real client."""
     s = get_settings()
-    return AdzunaClient(s.adzuna_app_id, s.adzuna_app_key, s.http_timeout)
+    return AdzunaClient(s.adzuna_app_id, s.adzuna_app_key, s.http_timeout, s.cache_dir, s.cache_hours)
 
 
 _TAGS = re.compile(r"<[^>]+>")

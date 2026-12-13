@@ -50,6 +50,8 @@ class Settings:
     batch_size: int = 25                 # postings per LLM analysis batch
     max_postings_analysed: int = 600     # hard cap so a huge market can't blow up cost
     http_timeout: float = 15.0
+    cache_dir: str = ".data/adzuna_cache"
+    cache_hours: float = 24.0            # reuse identical API responses for this long (0 = off)
     store_path: str = ".data/store.sqlite"
     fx_per_usd: dict[str, float] = field(default_factory=lambda: dict(DEFAULT_FX_PER_USD))
 
@@ -69,6 +71,9 @@ def get_settings() -> Settings:
         adzuna_app_key=os.getenv("ADZUNA_APP_KEY"),
         min_postings=_int("SCOUT_MIN_POSTINGS", Settings.min_postings),
         max_fetch_retries=_int("SCOUT_MAX_FETCH_RETRIES", Settings.max_fetch_retries),
+        max_tool_calls_per_fetch=_int("SCOUT_MAX_TOOL_CALLS", Settings.max_tool_calls_per_fetch),
+        max_pages_per_call=_int("SCOUT_MAX_PAGES_PER_CALL", Settings.max_pages_per_call),
+        cache_hours=float(os.getenv("SCOUT_CACHE_HOURS", Settings.cache_hours)),
         batch_size=_int("SCOUT_BATCH_SIZE", Settings.batch_size),
         max_postings_analysed=_int("SCOUT_MAX_POSTINGS", Settings.max_postings_analysed),
         store_path=os.getenv("SCOUT_STORE_PATH", Settings.store_path),
