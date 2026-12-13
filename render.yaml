@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: talent-market-scout
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: ADZUNA_APP_ID
+        sync: false
+      - key: ADZUNA_APP_KEY
+        sync: false
+      - key: SCOUT_MODEL
+        value: openai:gpt-4.1-mini
+      - key: SCOUT_FALLBACK_MODEL
+        value: openai:gpt-4o-mini

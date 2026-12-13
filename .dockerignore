@@ -1,0 +1,9 @@
+.venv
+.env
+.data
+docs
+samples
+tests
+.git
+.pytest_cache
+.claude
