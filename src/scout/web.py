@@ -45,12 +45,42 @@ class ResumeBody(BaseModel):
     value: Any
 
 
+def step_meta(node: str, update: dict) -> str:
+    """A few words per step for the page's stage tracker (the full sentence is in "text")."""
+    try:
+        match node:
+            case "assess_request":
+                return "clear" if update.get("assessment", {}).get("is_clear") else "needs detail"
+            case "ask_clarification":
+                return f"answered (round {update.get('clarify_rounds')})"
+            case "plan_search":
+                p = update.get("search_plan", {})
+                return f"{len(p.get('title_variants', []))} titles, {p.get('max_days_old')} days"
+            case "review_plan":
+                return "approved"
+            case "fetch_postings":
+                return f"{update.get('matched_count')} matching"
+            case "broaden_search":
+                return "broadened"
+            case "prepare_analysis":
+                return f"{len(update.get('analysis_postings', []))} postings"
+            case "analyse_batch":
+                return f"batch {(update.get('batch_results') or [{}])[0].get('batch_id')} done"
+            case "merge_analysis":
+                return f"{update.get('market_stats', {}).get('relevance', {}).get('relevant')} relevant"
+            case "write_brief":
+                return "ready"
+    except Exception:  # a label must never break a run
+        pass
+    return ""
+
+
 def _execute(thread_id: str, fn) -> None:
     job = jobs[thread_id]
 
     def on_step(node: str, update: dict) -> None:
         with lock:
-            job["steps"].append({"node": node, "text": describe_step(node, update)})
+            job["steps"].append({"node": node, "text": describe_step(node, update), "meta": step_meta(node, update)})
 
     try:
         result = fn(on_step)

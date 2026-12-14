@@ -12,145 +12,255 @@
   :root {
     --canvas: #f7f6f4; --surface: #ffffff; --surface-muted: #f0eeea; --hairline: #e7e5e0;
     --ink: #131619; --ink-muted: #56534c; --ink-subtle: #736f67; --on-ink: #ffffff;
-    --primary: #01d4e5; --on-primary: #131619;
+    --primary: #01d4e5; --on-primary: #131619; --error: #b42318;
     --gradient: linear-gradient(90deg, #10ddc4, #065eff, #4e49ff);
     --r-sm: 12px; --r-md: 20px; --r-lg: 30px; --r-full: 9999px;
-    --shadow-2: 0 10px 20px -5px rgba(19, 22, 25, 0.06);
     --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
     --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body { margin: 0; font: 400 16px/1.5 var(--sans); background: var(--canvas); color: var(--ink); }
-
-  /* Header bar: canvas, 73px, hairline bottom rule */
-  header { min-height: 73px; padding: 16px 32px; border-bottom: 1px solid var(--hairline); background: var(--canvas);
-           display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
-  header h1 { margin: 0; font-size: 26px; font-weight: 600; line-height: 1; letter-spacing: -0.52px; }
-  header p { margin: 0; color: var(--ink-muted); font-size: 14px; }
+  h1, h2, h3, p { margin: 0; }
   .mono-label { font: 400 12px/1.5 var(--mono); letter-spacing: 0.96px; text-transform: uppercase; color: var(--ink-subtle); }
+  .subtle { color: var(--ink-subtle); font-size: 14px; }
 
-  main { max-width: 1240px; margin: 0 auto; padding: 32px; display: grid; grid-template-columns: 380px 1fr; gap: 24px; align-items: start; }
+  header { padding: 18px 32px; border-bottom: 1px solid var(--hairline); display: flex; align-items: center; gap: 16px; }
+  header h1 { font-size: 20px; font-weight: 600; letter-spacing: -0.4px; }
+  header .tag { margin-left: auto; }
+  main { max-width: 1120px; margin: 0 auto; padding: 32px 32px 64px; display: flex; flex-direction: column; gap: 20px; }
 
-  /* White "stages" on the canvas: level 0, no shadow */
-  .card { background: var(--surface); border-radius: var(--r-md); padding: 24px; margin-bottom: 24px; }
-  .card h2 { margin: 0 0 16px; font: 400 12px/1.5 var(--mono); letter-spacing: 0.96px; text-transform: uppercase; color: var(--ink-subtle); }
+  .card { background: var(--surface); border-radius: var(--r-md); padding: 24px; }
+  .card > h3, .section-title { font: 400 12px/1.5 var(--mono); letter-spacing: 0.96px; text-transform: uppercase;
+                               color: var(--ink-subtle); margin-bottom: 14px; }
 
-  label { display: block; font-size: 14px; font-weight: 500; color: var(--ink); margin: 12px 0 4px; }
-  input, select, textarea { width: 100%; padding: 9px 12px; border: 1px solid var(--hairline); border-radius: var(--r-sm);
-                            font: 400 15px/1.4 var(--sans); color: var(--ink); background: var(--surface); }
+  /* ---------- Composer ---------- */
+  .composer { border-radius: var(--r-lg); padding: 28px; }
+  .composer .lead { font-size: 26px; font-weight: 600; letter-spacing: -0.52px; line-height: 1.15; margin-bottom: 18px; }
+  .composer-main { display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: end; }
+  label { display: block; font-size: 13px; font-weight: 500; color: var(--ink-muted); margin-bottom: 4px; }
+  input, select { width: 100%; height: 44px; padding: 0 14px; border: 1px solid var(--hairline); border-radius: var(--r-sm);
+                  font: 400 15px/1 var(--sans); color: var(--ink); background: var(--surface); }
+  .composer-main input { height: 52px; font-size: 17px; }
   input::placeholder { color: var(--ink-subtle); }
   input:focus, select:focus { outline: 2px solid var(--primary); outline-offset: 1px; border-color: var(--primary); }
-  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .check { display: flex; gap: 8px; align-items: center; margin-top: 16px; font-weight: 400; }
-  .check input { width: auto; accent-color: var(--ink); }
+  .composer-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 16px; }
+  .opts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--hairline); }
+  .check { display: inline-flex; gap: 8px; align-items: center; margin: 0; font-size: 14px; color: var(--ink); font-weight: 400; cursor: pointer; }
+  .check input { width: 16px; height: 16px; accent-color: var(--ink); }
+  .examples { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
   /* Buttons: every button is a full pill. One cyan primary per block. */
-  button { margin-top: 16px; height: 39px; padding: 10px 17px; border: 2px solid var(--primary); border-radius: var(--r-full);
-           background: var(--primary); color: var(--on-primary); font: 500 15px/1 var(--sans); cursor: pointer; }
+  button { height: 52px; padding: 0 26px; border: 2px solid var(--primary); border-radius: var(--r-full);
+           background: var(--primary); color: var(--on-primary); font: 500 16px/1 var(--sans); cursor: pointer; white-space: nowrap; }
   button:hover { filter: brightness(0.96); }
   button:disabled { opacity: .45; cursor: default; }
-  .pill-outline, .pill-soft { display: inline-flex; align-items: center; height: 39px; padding: 11px 18px; border-radius: var(--r-full);
-                              font: 500 15px/1 var(--sans); color: var(--ink); text-decoration: none; cursor: pointer; }
-  .pill-outline { border: 1px solid var(--ink); background: transparent; }
-  .pill-soft { background: var(--hairline); border: 0; padding: 10px 17px; }
-  .examples { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .examples a { height: 34px; padding: 8px 14px; font-size: 14px; }
+  button.small { height: 39px; padding: 0 18px; font-size: 15px; }
+  .pill-outline, .pill-soft { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: var(--r-full);
+                              font: 500 14px/1 var(--sans); color: var(--ink); text-decoration: none; cursor: pointer; background: none; }
+  .pill-outline { border: 1px solid var(--ink); }
+  .pill-soft { background: var(--hairline); border: 0; }
+  .pill-soft:hover, .pill-outline:hover { background: var(--surface-muted); }
 
-  ol.steps { margin: 0; padding-left: 22px; font-size: 14px; }
-  ol.steps li { margin: 4px 0; }
+  /* ---------- Stage tracker ---------- */
+  .tracker-head { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; font-size: 14px; color: var(--ink-muted); }
+  .tracker-head .elapsed { margin-left: auto; font-family: var(--mono); font-size: 12px; color: var(--ink-subtle); }
+  ol.stages { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); }
+  .stage { position: relative; text-align: center; padding: 0 4px; }
+  .stage::before { content: ""; position: absolute; top: 11px; left: calc(-50% + 16px); right: calc(50% + 16px); height: 2px; background: var(--hairline); }
+  .stage:first-child::before { display: none; }
+  .stage.done::before, .stage.active::before, .stage.paused::before, .stage.error::before { background: var(--ink); }
+  .dot { position: relative; z-index: 1; width: 24px; height: 24px; margin: 0 auto 8px; border-radius: 50%;
+         border: 2px solid var(--hairline); background: var(--surface); display: grid; place-items: center;
+         font: 600 12px/1 var(--sans); color: var(--on-ink); }
+  .stage.done .dot { background: var(--ink); border-color: var(--ink); }
+  .stage.done .dot::after { content: "✓"; }
+  .stage.active .dot { border-color: var(--primary); box-shadow: 0 0 0 5px rgba(1, 212, 229, .18); }
+  .stage.active .dot::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--primary); animation: pulse 1.2s ease-in-out infinite; }
+  .stage.paused .dot { border: 0; background: var(--gradient); }
+  .stage.paused .dot::after { content: "❚❚"; font-size: 8px; letter-spacing: -1px; }
+  .stage.error .dot { background: var(--error); border-color: var(--error); }
+  .stage.error .dot::after { content: "!"; }
+  .stage .name { font-size: 14px; font-weight: 500; }
+  .stage:not(.done):not(.active):not(.paused):not(.error) .name { color: var(--ink-subtle); }
+  .stage .meta { font: 400 12px/1.4 var(--mono); color: var(--ink-subtle); min-height: 17px; }
+  @keyframes pulse { 50% { transform: scale(.6); opacity: .6; } }
+  details.log { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--hairline); }
+  details summary { cursor: pointer; font-size: 14px; font-weight: 500; color: var(--ink-muted); }
+  ol.steps { margin: 10px 0 0; padding-left: 22px; font-size: 14px; }
+  ol.steps li { margin: 3px 0; }
   ol.steps li::marker { font-family: var(--mono); font-size: 12px; color: var(--ink-subtle); }
-  ol.steps li.sub { list-style: none; margin-left: -4px; color: var(--ink-muted); font-family: var(--mono); font-size: 12.5px; }
-  .status { font-size: 14px; color: var(--ink-muted); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
-  .badge { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: var(--r-full);
+  ol.steps li.sub { list-style: none; color: var(--ink-muted); font-family: var(--mono); font-size: 12.5px; }
+  .badge { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: var(--r-full);
            background: var(--ink); color: var(--on-ink); font: 400 10px/1 var(--mono); letter-spacing: 0.8px; text-transform: uppercase; }
-  .spinner { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--primary); border-right-color: transparent;
-             border-radius: 50%; animation: spin .8s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
+  .badge.err { background: var(--error); }
+  .error { color: var(--error); }
 
-  /* The pause is the page's highlight moment: gradient rule on a white stage */
-  .pause { position: relative; overflow: hidden; border-radius: var(--r-lg); padding: 28px; }
+  /* ---------- Pause (the highlight moment: gradient rule) ---------- */
+  .pause { position: relative; overflow: hidden; border-radius: var(--r-lg); padding: 32px; }
   .pause::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--gradient); }
-  .pause h2 { color: var(--ink); font: 600 26px/1.1 var(--sans); letter-spacing: -0.52px; text-transform: none; margin-bottom: 8px; }
-  .q { margin: 20px 0; }
-  .q .text { font-weight: 500; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
-  .chip { display: inline-flex; align-items: center; height: 34px; padding: 8px 14px; border-radius: var(--r-full);
+  .pause h2 { font-size: 26px; font-weight: 600; letter-spacing: -0.52px; line-height: 1.15; margin-bottom: 6px; }
+  .qs { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin: 20px 0 4px; }
+  .q { border: 1px solid var(--hairline); border-radius: var(--r-md); padding: 18px; }
+  .q .text { font-weight: 500; margin-bottom: 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .chip { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: var(--r-full);
           border: 1px solid var(--hairline); background: var(--surface); font-size: 14px; cursor: pointer; }
   .chip.on { border-color: var(--ink); background: var(--surface-muted); }
-  .error { color: #b42318; font-size: 14px; }   /* the spec defines no error colour; a muted red keeps failures readable */
+  .plan-grid { display: grid; grid-template-columns: 2fr 1fr 140px; gap: 12px; margin: 20px 0 4px; }
+  .pause button { margin-top: 16px; }
 
-  /* The brief */
-  #briefCard { border-radius: var(--r-lg); padding: 32px 40px 40px; }
-  #brief { font-size: 15px; }
-  #brief h1 { font-size: 32px; font-weight: 600; line-height: 1.1; letter-spacing: -0.64px; margin: 0 0 8px; }
-  #brief h2 { font: 400 12px/1.5 var(--mono); letter-spacing: 0.96px; text-transform: uppercase; color: var(--ink-subtle);
-              margin: 36px 0 12px; padding-top: 16px; border-top: 1px solid var(--hairline); }
-  #brief p em { color: var(--ink-subtle); font-style: normal; font-size: 14px; }
-  #brief table { border-collapse: separate; border-spacing: 0; width: 100%; margin: 8px 0; font-size: 14px;
-                 border: 1px solid var(--hairline); border-radius: var(--r-sm); overflow: hidden; }
-  #brief th, #brief td { padding: 10px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--hairline); }
-  #brief tr:last-child td { border-bottom: 0; }
-  #brief th { background: var(--surface-muted); font: 500 14px/1.5 var(--sans); }
-  #brief li { margin: 4px 0; }
-  #brief code { font-family: var(--mono); font-size: 13px; background: var(--surface-muted); padding: 1px 5px; border-radius: 6px; }
-  .downloads { display: flex; gap: 8px; margin-bottom: 24px; }
-  details summary { cursor: pointer; font-weight: 500; font-size: 15px; }
-  .empty { color: var(--ink-subtle); text-align: center; padding: 96px 20px; }
-  .empty strong { display: block; font-size: 26px; font-weight: 600; letter-spacing: -0.52px; color: var(--ink); margin-bottom: 8px; }
-  @media (max-width: 900px) { main { grid-template-columns: 1fr; padding: 16px; } header { padding: 16px; } #briefCard { padding: 24px; } }
+  /* ---------- Brief dashboard ---------- */
+  .results { display: flex; flex-direction: column; gap: 16px; }
+  .result-head { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; padding: 8px 4px 0; }
+  .result-head h2 { font-size: 32px; font-weight: 600; letter-spacing: -0.64px; line-height: 1.1; margin-top: 4px; }
+  .result-head .downloads { margin-left: auto; display: flex; gap: 8px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .stat { background: var(--surface); border-radius: var(--r-md); padding: 20px 22px; display: flex; flex-direction: column; gap: 6px;
+          min-height: 170px; position: relative; overflow: hidden; }
+  .stat.lead::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--gradient); }
+  .stat .big { font-size: 30px; font-weight: 600; letter-spacing: -0.6px; line-height: 1.1; }
+  .stat .big small { font-size: 15px; font-weight: 500; letter-spacing: 0; color: var(--ink-muted); }
+  .stat .foot { margin-top: auto; font-size: 13px; color: var(--ink-muted); line-height: 1.45; }
+  .stat .skill-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .stat .skill-list span { font-size: 14px; font-weight: 500; padding: 4px 10px; border-radius: var(--r-full); background: var(--surface-muted); }
+  .conf { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: var(--r-full); white-space: nowrap;
+          font: 400 11px/1 var(--mono); letter-spacing: 0.6px; text-transform: uppercase; vertical-align: middle; }
+  .conf.High { background: var(--ink); color: var(--on-ink); }
+  .conf.Medium { border: 1px solid var(--ink); color: var(--ink); }
+  .conf.Low { background: var(--surface-muted); color: var(--ink-muted); }
+
+  .two { display: grid; grid-template-columns: 3fr 2fr; gap: 16px; }
+  .summary p { font-size: 18px; line-height: 1.6; letter-spacing: -0.1px; }
+  .recs dl { margin: 0; display: grid; gap: 14px; }
+  .recs dt { font: 400 11px/1.5 var(--mono); letter-spacing: 0.9px; text-transform: uppercase; color: var(--ink-subtle); }
+  .recs dd { margin: 2px 0 0; font-weight: 500; }
+  .recs dd .subtle { font-weight: 400; display: block; }
+
+  .insight { display: grid; grid-template-columns: 1fr auto; gap: 6px 20px; padding: 14px 0; border-top: 1px solid var(--hairline); }
+  .insight:first-child { border-top: 0; padding-top: 0; }
+  .insight .side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .insight .n { font: 400 12px/1.4 var(--mono); color: var(--ink-subtle); }
+  .refs { margin-top: 4px; }
+  .refs a { font: 400 12px/1 var(--mono); color: var(--ink-subtle); text-decoration: none; margin-right: 6px; border-bottom: 1px dotted var(--ink-subtle); }
+  .refs a:hover { color: var(--ink); }
+
+  .bars { display: grid; grid-template-columns: max-content 1fr max-content; gap: 8px 14px; align-items: center; font-size: 14px; }
+  .bars .track { height: 10px; border-radius: var(--r-full); background: var(--surface-muted); overflow: hidden; }
+  .bars .fill { height: 100%; border-radius: var(--r-full); background: var(--ink); }
+  .bars .val { font: 400 12px/1 var(--mono); color: var(--ink-muted); text-align: right; }
+  .caption { margin-top: 14px; font-size: 13px; color: var(--ink-subtle); }
+
+  .more { padding: 8px 24px; }
+  .more details { border-top: 1px solid var(--hairline); padding: 14px 0; }
+  .more details:first-child { border-top: 0; }
+  .more summary { font-size: 15px; color: var(--ink); }
+  .more .body { padding-top: 14px; font-size: 14px; }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; }
+  table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 14px; border: 1px solid var(--hairline); border-radius: var(--r-sm); overflow: hidden; }
+  th, td { padding: 9px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--hairline); }
+  tr:last-child td { border-bottom: 0; }
+  th { background: var(--surface-muted); font-weight: 500; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  ul.plain { margin: 0; padding-left: 18px; } ul.plain li { margin: 4px 0; }
+  .fact { display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; padding: 8px 6px; border-radius: 8px; transition: background .4s; }
+  .fact .id { font: 400 12px/1.6 var(--mono); color: var(--ink-subtle); }
+  .fact.flash { background: rgba(1, 212, 229, .16); }
+  #htmlFallback table { margin: 8px 0; }
+
+  .empty { text-align: center; padding: 56px 24px; }
+  .empty strong { display: block; font-size: 22px; font-weight: 600; letter-spacing: -0.44px; margin-bottom: 6px; }
+  .flow { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+  .flow span { font: 400 12px/1 var(--mono); letter-spacing: 0.6px; text-transform: uppercase; color: var(--ink-muted);
+               padding: 9px 14px; border: 1px solid var(--hairline); border-radius: var(--r-full); }
+  .graph-card summary { font-size: 15px; }
+
+  @media (max-width: 860px) {
+    main { padding: 16px; } header { padding: 14px 16px; } header .tag { display: none; }
+    .composer-main, .plan-grid, .two { grid-template-columns: 1fr; }
+    .opts, .stats { grid-template-columns: 1fr 1fr; }
+    .examples { margin-left: 0; }
+    ol.stages { grid-template-columns: repeat(3, 1fr); row-gap: 16px; }
+    .stage:nth-child(4)::before { display: none; }
+  }
 </style>
 </head>
 <body>
 <header>
   <div class="mono-label">LangGraph agent</div>
   <h1>Talent Market Scout</h1>
-  <p>Hiring request in, evidence-backed market brief out. Built with LangGraph; data from live Adzuna postings.</p>
+  <span class="tag subtle">Live job postings from Adzuna</span>
 </header>
+
 <main>
-  <section>
-    <div class="card">
-      <h2>Hiring request</h2>
-      <form id="form">
-        <label for="role">Role *</label>
-        <input id="role" required placeholder="e.g. Data Analyst">
-        <label for="location">Location *</label>
-        <input id="location" required placeholder="e.g. Bangalore">
-        <div class="row">
-          <div><label for="seniority">Seniority</label><input id="seniority" placeholder="optional"></div>
-          <div><label for="work_mode">Work mode</label>
-            <select id="work_mode"><option value="">any</option><option>remote</option><option>onsite</option><option>hybrid</option></select></div>
-        </div>
-        <div class="row">
-          <div><label for="currency">Show pay in</label><input id="currency" placeholder="e.g. USD (remembered)"></div>
-          <div><label for="notes">Notes</label><input id="notes" placeholder="optional"></div>
-        </div>
-        <label class="check"><input type="checkbox" id="review_plan"> Let me approve the search plan first</label>
-        <button id="go" type="submit">Run scout</button>
-        <div class="examples"><span class="mono-label">Try</span><a class="pill-soft" data-r="Data Analyst" data-l="Bangalore">Data Analyst, Bangalore</a><a class="pill-soft" data-r="Engineer" data-l="Texas">Engineer, Texas</a></div>
-      </form>
+  <!-- 1. Composer -->
+  <form class="card composer" id="form">
+    <p class="lead">Who are you hiring, and where?</p>
+    <div class="composer-main">
+      <div><label for="role">Role</label><input id="role" required placeholder="e.g. Data Analyst" autocomplete="off"></div>
+      <div><label for="location">Location</label><input id="location" required placeholder="e.g. Bangalore" autocomplete="off"></div>
+      <button id="go" type="submit">Run scout</button>
     </div>
+    <div class="composer-bar">
+      <a class="pill-soft" id="optsToggle" role="button" aria-expanded="false" aria-controls="opts">+ More options</a>
+      <label class="check"><input type="checkbox" id="review_plan"> Let me approve the search plan first</label>
+      <div class="examples"><span class="mono-label">Try</span>
+        <a class="pill-outline" data-r="Data Analyst" data-l="Bangalore">Data Analyst, Bangalore</a>
+        <a class="pill-outline" data-r="Engineer" data-l="Texas">Engineer, Texas</a>
+      </div>
+    </div>
+    <div class="opts" id="opts" hidden>
+      <div><label for="seniority">Seniority</label><input id="seniority" placeholder="optional"></div>
+      <div><label for="work_mode">Work mode</label>
+        <select id="work_mode"><option value="">any</option><option>remote</option><option>onsite</option><option>hybrid</option></select></div>
+      <div><label for="currency">Show pay in</label><input id="currency" placeholder="e.g. USD (remembered)"></div>
+      <div><label for="notes">Notes</label><input id="notes" placeholder="optional"></div>
+    </div>
+  </form>
 
-    <div class="card" id="progressCard" hidden>
-      <h2>Agent steps</h2>
-      <div class="status" id="status"></div>
-      <ol class="steps" id="steps"></ol>
-    </div>
-
-    <div class="card">
-      <details id="graphBox">
-        <summary>How the agent works (graph)</summary>
-        <pre class="mermaid" id="graph" style="background:none"></pre>
-      </details>
-    </div>
+  <!-- 2. Live stage tracker -->
+  <section class="card" id="tracker" hidden>
+    <div class="tracker-head"><span id="status"></span><span class="elapsed" id="elapsed"></span></div>
+    <ol class="stages" id="stages"></ol>
+    <details class="log"><summary>Step log</summary><ol class="steps" id="steps"></ol></details>
   </section>
 
-  <section>
-    <div class="card pause" id="pauseCard" hidden></div>
-    <div class="card" id="briefCard">
-      <div class="empty" id="emptyState"><strong>No brief yet</strong>Run a hiring request to see its market brief here.</div>
-      <div class="downloads" id="downloads" hidden></div>
-      <div id="brief"></div>
+  <!-- 3. Pause: questions or plan approval -->
+  <section class="card pause" id="pauseCard" hidden></section>
+
+  <!-- Before the first run -->
+  <section class="card empty" id="emptyState">
+    <strong>No brief yet</strong>
+    <span class="subtle">Enter a role and a location. The agent asks if anything is unclear, searches live postings,<br>and returns a brief where every claim is backed by a count.</span>
+    <div class="flow"><span>Request</span><span>Clarify</span><span>Plan</span><span>Fetch</span><span>Analyse</span><span>Brief</span></div>
+  </section>
+
+  <!-- 4. The brief as a dashboard -->
+  <section class="results" id="results" hidden>
+    <div class="result-head">
+      <div><div class="mono-label">Market brief</div><h2 id="rTitle"></h2><p class="subtle" id="rMeta"></p></div>
+      <div class="downloads" id="downloads"></div>
     </div>
+    <div class="stats" id="stats"></div>
+    <div class="two">
+      <div class="card summary"><h3>Summary</h3><p id="summary"></p></div>
+      <div class="card recs"><h3>Recommendations</h3><dl id="recs"></dl></div>
+    </div>
+    <div class="card"><h3>Insights</h3><div id="insights"></div></div>
+    <div class="card" id="skillsCard"><h3>Skills named in postings</h3><div class="bars" id="skills"></div><p class="caption" id="skillsCaption"></p></div>
+    <div class="card more">
+      <details><summary>Market detail: employers, titles, contract type</summary><div class="body" id="marketDetail"></div></details>
+      <details><summary>Run notes: questions, searches, assumptions</summary><div class="body" id="runNotes"></div></details>
+      <details id="factsBox"><summary>Facts the brief cites</summary><div class="body" id="facts"></div></details>
+    </div>
+  </section>
+  <section class="card" id="htmlFallback" hidden></section>
+
+  <section class="card graph-card">
+    <details id="graphBox">
+      <summary>How the agent works (graph)</summary>
+      <pre class="mermaid" id="graph" style="background:none"></pre>
+    </details>
   </section>
 </main>
 
@@ -159,8 +269,29 @@ import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.mi
 mermaid.initialize({ startOnLoad: false, theme: "neutral" });
 
 const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const userId = localStorage.scoutUser || (localStorage.scoutUser = "u-" + Math.random().toString(36).slice(2, 10));
-let threadId = null, timer = null, shownSteps = 0;
+let threadId = null, timer = null, clock = null, startedAt = 0, shownSteps = 0;
+
+// Graph stages, in order, and the nodes that belong to each.
+const STAGES = [
+  ["Request", ["intake"]],
+  ["Clarify", ["assess_request", "ask_clarification"]],
+  ["Plan", ["plan_search", "review_plan"]],
+  ["Fetch", ["fetch_postings", "broaden_search"]],
+  ["Analyse", ["prepare_analysis", "analyse_batch", "merge_analysis"]],
+  ["Brief", ["write_brief"]],
+];
+const stageOf = (node) => STAGES.findIndex(([, nodes]) => nodes.includes(node));
+
+/* ---------- composer ---------- */
+$("optsToggle").onclick = () => {
+  const open = $("opts").hidden;
+  $("opts").hidden = !open;
+  $("optsToggle").textContent = open ? "− Fewer options" : "+ More options";
+  $("optsToggle").setAttribute("aria-expanded", String(open));
+};
+document.querySelectorAll(".examples a").forEach((a) => a.onclick = () => { $("role").value = a.dataset.r; $("location").value = a.dataset.l; });
 
 $("graphBox").addEventListener("toggle", async () => {
   if (!$("graphBox").open || $("graph").dataset.done) return;
@@ -168,8 +299,6 @@ $("graphBox").addEventListener("toggle", async () => {
   await mermaid.run({ nodes: [$("graph")] });
   $("graph").dataset.done = "1";
 });
-
-document.querySelectorAll(".examples a").forEach((a) => a.onclick = () => { $("role").value = a.dataset.r; $("location").value = a.dataset.l; });
 
 $("form").onsubmit = async (e) => {
   e.preventDefault();
@@ -184,16 +313,21 @@ $("form").onsubmit = async (e) => {
 };
 
 function reset() {
-  clearTimeout(timer); shownSteps = 0;
-  $("steps").innerHTML = ""; $("progressCard").hidden = false; $("pauseCard").hidden = true;
-  $("brief").innerHTML = ""; $("downloads").hidden = true; $("emptyState").hidden = false; $("go").disabled = true;
-  setStatus(true, "Starting…");
+  clearTimeout(timer); clearInterval(clock); shownSteps = 0;
+  $("steps").innerHTML = ""; $("tracker").hidden = false; $("pauseCard").hidden = true;
+  $("results").hidden = true; $("htmlFallback").hidden = true; $("emptyState").hidden = true; $("go").disabled = true;
+  renderStages([], "running");
+  startedAt = Date.now(); tick(); clock = setInterval(tick, 1000);
+  setStatus(true, "Starting");
+}
+function tick() { const s = Math.round((Date.now() - startedAt) / 1000); $("elapsed").textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }
+function setStatus(busy, html) { $("status").innerHTML = (busy ? '<span class="badge">Running</span> ' : "") + html; }
+function showError(msg) {
+  clearInterval(clock); $("go").disabled = false;
+  setStatus(false, `<span class="badge err">Error</span> <span class="error">${esc(typeof msg === "string" ? msg : JSON.stringify(msg))}</span>`);
 }
 
-function setStatus(busy, text) { $("status").innerHTML = (busy ? '<span class="spinner"></span>' : "") + text; }
-function showError(msg) { setStatus(false, `<span class="error">${esc(msg)}</span>`); $("go").disabled = false; }
-function esc(s) { return String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
-
+/* ---------- polling and the stage tracker ---------- */
 async function poll() {
   const job = await (await fetch(`/api/runs/${threadId}`)).json();
   for (const s of job.steps.slice(shownSteps)) {
@@ -203,27 +337,48 @@ async function poll() {
     $("steps").appendChild(li);
   }
   shownSteps = job.steps.length;
-  if (job.status === "running") { setStatus(true, "Working…"); timer = setTimeout(poll, 900); return; }
-  if (job.status === "waiting") { setStatus(false, '<span class="badge">Paused</span> waiting for you'); renderPause(job.interrupt); return; }
+  renderStages(job.steps, job.status, job.interrupt);
+  if (job.status === "running") { setStatus(true, "The agent is working"); timer = setTimeout(poll, 900); return; }
+  if (job.status === "waiting") { clearInterval(clock); setStatus(false, '<span class="badge">Paused</span> waiting for your answer'); renderPause(job.interrupt); return; }
   if (job.status === "error") { showError(job.error); return; }
-  setStatus(false, '<span class="badge">Done</span>'); $("go").disabled = false;
-  $("emptyState").hidden = true;
-  $("brief").innerHTML = job.html;
-  $("downloads").innerHTML = `<a class="pill-outline" href="/api/runs/${threadId}/brief.json">Download JSON</a><a class="pill-outline" href="/api/runs/${threadId}/brief.md" target="_blank">Markdown</a>`;
-  $("downloads").hidden = false;
+  clearInterval(clock); setStatus(false, '<span class="badge">Done</span> brief ready');
+  $("go").disabled = false;
+  if (job.brief) renderBrief(job.brief); else { $("htmlFallback").innerHTML = job.html; $("htmlFallback").hidden = false; }
 }
 
+function renderStages(steps, status, interrupt) {
+  const meta = STAGES.map(() => "");
+  let reached = -1;
+  for (const s of steps) {
+    const i = stageOf(s.node);
+    if (i < 0) continue;
+    reached = Math.max(reached, i);
+    if (s.meta) meta[i] = s.meta;
+  }
+  let current = Math.min(reached + 1, STAGES.length - 1);
+  if (status === "waiting" && interrupt) current = interrupt.kind === "review_plan" ? 2 : 1;
+  $("stages").innerHTML = STAGES.map(([name], i) => {
+    let cls = "";
+    if (status === "done" || i < current) cls = "done";
+    else if (i === current) cls = { running: "active", waiting: "paused", error: "error" }[status] || "";
+    const m = status === "waiting" && i === current ? "your turn" : meta[i];
+    return `<li class="stage ${cls}"><div class="dot"></div><div class="name">${name}</div><div class="meta">${esc(m)}</div></li>`;
+  }).join("");
+}
+
+/* ---------- pause: clarifying questions or plan approval ---------- */
 function renderPause(p) {
   const card = $("pauseCard");
   card.hidden = false;
   if (p.kind === "clarify") {
-    card.innerHTML = `<h2>The agent needs a little more detail</h2>
-      <div class="status">Ambiguous: ${esc(p.ambiguities.join(", "))}</div>` +
-      p.questions.map((q) => `<div class="q" data-id="${esc(q.id)}">
+    card.innerHTML = `<div class="mono-label">Round ${esc(p.round ?? 1)} · needs your input</div>
+      <h2>The agent needs a little more detail</h2>
+      <p class="subtle">Unclear: ${esc((p.ambiguities || []).join(", "))}</p>
+      <div class="qs">` + p.questions.map((q) => `<div class="q" data-id="${esc(q.id)}">
         <div class="text">${esc(q.question)}</div>
         <div class="chips">${(q.options || []).map((o) => `<span class="chip">${esc(o)}</span>`).join("")}</div>
         <input placeholder="Pick an option or type your own answer">
-      </div>`).join("") + `<button id="send">Continue</button>`;
+      </div>`).join("") + `</div><button class="small" id="send">Continue</button>`;
     card.querySelectorAll(".q").forEach((qe) => qe.querySelectorAll(".chip").forEach((c) => c.onclick = () => {
       qe.querySelectorAll(".chip").forEach((x) => x.classList.remove("on")); c.classList.add("on"); qe.querySelector("input").value = c.textContent;
     }));
@@ -234,12 +389,15 @@ function renderPause(p) {
     };
   } else {
     const plan = p.plan;
-    card.innerHTML = `<h2>Approve the search plan?</h2>
-      <div class="status">${esc(plan.rationale)}</div>
-      <label>Job titles (comma-separated)</label><input id="pTitles" value="${esc(plan.title_variants.join(", "))}">
-      <div class="row"><div><label>Location</label><input id="pWhere" value="${esc(plan.where)}"></div>
-      <div><label>Last N days</label><input id="pDays" type="number" min="1" max="90" value="${plan.max_days_old}"></div></div>
-      <button id="approve">Approve and search</button>`;
+    card.innerHTML = `<div class="mono-label">Search plan · needs your approval</div>
+      <h2>Approve the search plan?</h2>
+      <p class="subtle">${esc(plan.rationale)}</p>
+      <div class="plan-grid">
+        <div><label for="pTitles">Job titles (comma-separated)</label><input id="pTitles" value="${esc(plan.title_variants.join(", "))}"></div>
+        <div><label for="pWhere">Location</label><input id="pWhere" value="${esc(plan.where)}"></div>
+        <div><label for="pDays">Last N days</label><input id="pDays" type="number" min="1" max="90" value="${plan.max_days_old}"></div>
+      </div>
+      <button class="small" id="approve">Approve and search</button>`;
     $("approve").onclick = () => {
       const edited = {
         title_variants: $("pTitles").value.split(",").map((s) => s.trim()).filter(Boolean),
@@ -249,14 +407,123 @@ function renderPause(p) {
       resume(changed ? { action: "edit", plan: edited } : { action: "approve" });
     };
   }
+  card.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
 async function resume(value) {
   $("pauseCard").hidden = true;
-  setStatus(true, "Resuming…");
+  clearInterval(clock); clock = setInterval(tick, 1000);
+  setStatus(true, "Resuming");
   const r = await fetch(`/api/runs/${threadId}/resume`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ value }) });
   if (!r.ok) { showError((await r.json()).detail); return; }
   poll();
+}
+
+/* ---------- the brief, drawn from its JSON ---------- */
+function money(v, cur) {
+  if (v == null) return "n/a";
+  if (cur === "INR") return `₹${(v / 100000).toFixed(1)} lakh`;
+  const sym = { USD: "$", GBP: "£", EUR: "€" }[cur] ?? cur + " ";
+  return sym + Math.round(v).toLocaleString("en-US");
+}
+const conf = (c) => c ? `<span class="conf ${esc(c)}">${esc(c)}</span>` : "";
+const pct = (x) => `${Math.round((x || 0) * 100)}%`;
+const num = (x) => (x ?? 0).toLocaleString("en-US");
+
+function renderBrief(b) {
+  const ms = b.market_stats || {}, rn = b.run_notes || {}, rec = b.recommendations || {};
+  const sal = ms.salary || {}, sk = ms.skills || {}, dem = ms.demand || {}, vol = ms.market_volume || {};
+  const facts = b.facts || [];
+  const factOf = (kind) => facts.find((f) => f.kind === kind);
+
+  $("rTitle").textContent = `${b.role} · ${b.location}`;
+  $("rMeta").textContent = `${(b.country || "").toUpperCase()} · postings from the last ${ms.max_days_old ?? 30} days · generated ${new Date(b.generated_at).toLocaleString()}`;
+  $("downloads").innerHTML = `<a class="pill-outline" href="/api/runs/${threadId}/brief.json">Download JSON</a><a class="pill-outline" href="/api/runs/${threadId}/brief.md" target="_blank">Markdown</a>`;
+
+  // Four stat cards
+  const ho = b.hiring_outlook || {};
+  const payCard = sal.median != null
+    ? `<div class="big">${money(sal.median, sal.currency)} <small>median</small></div>
+       <div class="subtle">Middle 50%: ${money(sal.p25, sal.currency)} – ${money(sal.p75, sal.currency)}</div>
+       <div class="foot">${conf(factOf("salary")?.confidence)} ${num(sal.disclosed)} of ${num(sal.postings)} postings disclose pay (${pct(sal.disclosure_share)})${sal.excluded_predicted ? `; ${num(sal.excluded_predicted)} Adzuna estimates excluded` : ""}</div>`
+    : `<div class="big">Not enough data</div>
+       <div class="foot">${num(sal.disclosed)} of ${num(sal.postings)} postings disclose pay</div>`;
+  const top = (sk.top_skills || []).slice(0, 4);
+  $("stats").innerHTML = `
+    <div class="stat lead"><div class="mono-label">Hiring outlook</div><div class="big">${esc(ho.rating)}</div>
+      <div class="foot">${esc(ho.reason)}</div></div>
+    <div class="stat"><div class="mono-label">Market size</div>
+      <div class="big">${num(vol.available ?? rn.postings_after_dedupe)} <small>postings listed</small></div>
+      <div class="foot">${num(rn.postings_analysed)} analysed · ${num(rn.postings_relevant)} relevant to the role<br>${num(dem.distinct_employers)} employers · ${num(dem.posted_last_7_days)} posted in the last 7 days</div></div>
+    <div class="stat"><div class="mono-label">Pay (annual, disclosed)</div>${payCard}</div>
+    <div class="stat"><div class="mono-label">Top skills</div>
+      <div class="skill-list">${top.map((s) => `<span>${esc(s.skill)}</span>`).join("") || '<span>none found</span>'}</div>
+      <div class="foot">${top[0] ? `${esc(top[0].skill)} in ${pct(top[0].share)} of the ${num(sk.postings_listing_skills)} postings that list skills` : ""}</div></div>`;
+
+  // Summary and recommendations
+  $("summary").textContent = b.summary;
+  const band = rec.salary_band, conv = rec.salary_band_converted;
+  $("recs").innerHTML = `
+    <div><dt>Title to post</dt><dd>${esc(rec.job_title)}</dd></div>
+    <div><dt>Salary band</dt><dd>${band
+      ? `${money(band.low, band.currency)} – ${money(band.high, band.currency)} <span class="subtle">${esc(band.basis)}</span>`
+      : `No band <span class="subtle">${num(sal.disclosed)} disclosed salaries; a band needs at least 5</span>`}
+      ${conv ? `<span class="subtle">≈ ${money(conv.low, conv.currency)} – ${money(conv.high, conv.currency)} (${esc(conv.currency)})</span>` : ""}</dd></div>
+    <div><dt>Skills to ask for</dt><dd>${esc((rec.top_skills || []).join(", ")) || "n/a"}</dd></div>`;
+
+  // Insights
+  $("insights").innerHTML = (b.insights || []).map((i) => `
+    <div class="insight">
+      <div>${esc(i.statement)}<div class="refs">${(i.fact_ids || []).map((f) => `<a href="#fact-${esc(f)}" data-fact="${esc(f)}">${esc(f)}</a>`).join("")}</div></div>
+      <div class="side">${conf(i.confidence)}<span class="n">n = ${num(i.postings_count)}</span></div>
+    </div>`).join("") || '<p class="subtle">No insights.</p>';
+
+  // Skills bars
+  const skills = (sk.top_skills || []).slice(0, 10);
+  const maxShare = Math.max(...skills.map((s) => s.share), 0.01);
+  $("skillsCard").hidden = !skills.length;
+  $("skills").innerHTML = skills.map((s) => `
+    <span>${esc(s.skill)}</span>
+    <div class="track"><div class="fill" style="width:${(s.share / maxShare) * 100}%"></div></div>
+    <span class="val">${s.postings} · ${pct(s.share)}</span>`).join("");
+  $("skillsCaption").textContent = `Share of the ${num(sk.postings_listing_skills)} postings (of ${num(sk.postings_with_extraction)} analysed) whose text names at least one skill. Adzuna returns only the first 500 characters of each posting, so counts run low.`;
+
+  // Market detail
+  const list = (rows, head) => `<table><tr><th>${head}</th><th class="num">Postings</th></tr>${rows.map((r) => `<tr><td>${esc(r.name ?? r.title)}</td><td class="num">${num(r.postings)}</td></tr>`).join("")}</table>`;
+  const ct = Object.entries(dem.contract_time || {}).map(([k, v]) => ({ name: k.replace("_", " "), postings: v }));
+  $("marketDetail").innerHTML = `<div class="cols">
+    <div><div class="section-title">Top employers</div>${list(dem.top_employers || [], "Employer")}</div>
+    <div><div class="section-title">Titles used</div>${list(dem.top_titles || [], "Title")}</div>
+    <div><div class="section-title">Contract type</div>${list(ct, "Type")}
+      <p class="caption">Median posting age: ${esc(dem.median_age_days)} days.</p></div></div>`;
+
+  // Run notes
+  const qa = rn.questions_and_answers || [];
+  $("runNotes").innerHTML = `
+    <div class="section-title">Questions asked</div>
+    ${qa.length ? `<ul class="plain">${qa.map((q) => `<li>${esc(q.question)} <strong>${esc(q.answer)}</strong></li>`).join("")}</ul>` : '<p class="subtle">None: the request was clear.</p>'}
+    <div class="section-title" style="margin-top:20px">Searches</div>
+    <table><tr><th>Try</th><th>Title</th><th>Location</th><th class="num">Days</th><th class="num">Fetched</th><th class="num">Available</th></tr>
+    ${(rn.searches || []).map((s) => `<tr><td>${esc(s.attempt)}</td><td>${esc(s.args?.title)}</td><td>${esc(s.args?.location)}</td><td class="num">${esc(s.args?.max_days_old)}</td><td class="num">${num(s.returned)}</td><td class="num">${num(s.total_available)}</td></tr>`).join("")}</table>
+    <p class="caption">${num(rn.postings_fetched)} fetched → ${num(rn.postings_after_dedupe)} after removing duplicates → ${num(rn.postings_analysed)} analysed → ${num(rn.postings_relevant)} relevant. Broadening retries used: ${num(rn.fetch_retries_used)}.</p>
+    <div class="section-title" style="margin-top:20px">Assumptions and limits</div>
+    <ul class="plain">${(rn.assumptions || []).map((a) => `<li>${esc(a)}</li>`).join("")}</ul>
+    ${(rn.errors || []).length ? `<div class="section-title" style="margin-top:20px">Errors</div><ul class="plain error">${rn.errors.map((e) => `<li>${esc(e)}</li>`).join("")}</ul>` : ""}`;
+
+  // Facts, with links from each insight's citations
+  $("facts").innerHTML = facts.map((f) => `<div class="fact" id="fact-${esc(f.id)}"><span class="id">${esc(f.id)}</span><span>${esc(f.statement)}</span><span>${conf(f.confidence)}</span></div>`).join("")
+    + '<p class="caption">Confidence is set by code, not the model: High needs 30+ postings, Medium 10–29, Low under 10. Pay is capped at Medium when under 25% of postings disclose it.</p>';
+  document.querySelectorAll(".refs a").forEach((a) => a.onclick = (e) => {
+    e.preventDefault();
+    $("factsBox").open = true;
+    const el = $(`fact-${a.dataset.fact}`);
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1600);
+  });
+
+  $("results").hidden = false;
+  $("results").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 </script>
 </body>
