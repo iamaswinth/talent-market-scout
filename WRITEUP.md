@@ -1,5 +1,7 @@
 # Talent Market Scout: write-up
 
+Live demo: https://talent-market-scout-uhtj.onrender.com/ · Code: https://github.com/iamaswinth/talent-market-scout
+
 ## Architecture
 
 The agent is a LangGraph `StateGraph` with 11 nodes and a typed `ScoutState` (field-by-field table in the

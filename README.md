@@ -8,6 +8,7 @@ It asks the user when the request is ambiguous, pulls live postings from the Adz
 tool calling, analyses them in parallel batches, and writes a structured brief (JSON + Markdown) in which
 **every number is computed in code from real postings**.
 
+- **Live demo:** https://talent-market-scout-uhtj.onrender.com/ (free hosting: the first visit after an idle spell takes about a minute while the server wakes)
 - **CLI:** `uv run scout "Engineer" "Texas"`
 - **Web UI:** `uv run uvicorn scout.web:app`, then open http://localhost:8000
 - **Samples:** [`samples/`](samples/) has a clear and an ambiguous run, with the questions asked
@@ -227,3 +228,15 @@ Each Adzuna page of 50 results is one API call. Two things keep usage low:
   same searches for the same request, so repeats hit the cache.
 - **Caps:** `SCOUT_MAX_TOOL_CALLS` (searches per attempt) and `SCOUT_MAX_PAGES_PER_CALL`. The samples were
   made with 3 and 1 (at most 9 calls per run, usually 3), because the key was on a 25-call trial.
+
+## Deployment
+
+The live demo runs on Render's free plan from the [`Dockerfile`](Dockerfile) (see [`render.yaml`](render.yaml)):
+one web service, health check `/healthz`, and `OPENAI_API_KEY`, `ADZUNA_APP_ID` and `ADZUNA_APP_KEY` set as
+environment variables in the Render dashboard (never in the repo). `SCOUT_MAX_TOOL_CALLS=3` and
+`SCOUT_MAX_PAGES_PER_CALL=1` keep each run inside the Adzuna trial budget.
+
+It runs as a single instance on purpose: runs in progress and paused runs live in the process's memory
+(`MemorySaver` and the job table), so a second instance could not resume them. The free plan sleeps after
+15 idle minutes, which also clears unfinished runs and the posting cache. A production version would use a
+database-backed checkpointer and store (for example Postgres) so runs survive restarts and can scale out.
