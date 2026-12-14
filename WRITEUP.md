@@ -11,8 +11,8 @@ word the brief. Python computes every number: posting counts, median and middle-
 postings that disclose pay, and skill frequencies. A CSM has to defend these numbers to a client, so they
 must be reproducible, and LLMs are unreliable at counting.
 
-To keep the brief honest, analysis produces numbered **facts** (e.g. *F7: SQL is requested in 61 of 112
-postings (54%)*), and the brief writer must cite fact IDs for every insight. Code then sets each insight's
+To keep the brief honest, analysis produces numbered **facts** (e.g. from the Texas sample, *F8: Disclosed pay: median
+$148,750 per year, middle 50% $129,025–$169,650*, resting on 36 postings), and the brief writer must cite fact IDs for every insight. Code then sets each insight's
 confidence and evidence count from the facts it cites, drops insights that cite nothing, and flags numbers
 that don't appear in the cited facts.
 
@@ -58,6 +58,9 @@ What I saw in the two sample runs:
 - **The model isn't fully repeatable.** Even at temperature 0, the order of quick-pick options changed between
   runs. Code-side guardrails (country pinning, call caps, re-assessment, the two-round cap) keep the flow
   stable, but a scripted answer like "option 2" can mean something different next time.
+- **Numbers right, adjectives wrong.** A live "Flutter Developer, Bangalore" run found only 10 relevant
+  postings, each from a different employer. Every fact was correct, but the model still wrote "moderate
+  demand" and "some employer concentration". Code guards the numbers; it does not yet guard the wording.
 - **Pay-period detection is a heuristic.** An unusually low annual salary can be misread as monthly.
 - **Paused runs live in memory.** A restart loses them; production would use `PostgresSaver`.
 

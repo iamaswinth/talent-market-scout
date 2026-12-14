@@ -15,3 +15,8 @@ services:
         value: openai:gpt-4.1-mini
       - key: SCOUT_FALLBACK_MODEL
         value: openai:gpt-4o-mini
+      # Budget mode: at most 3 searches x 1 page per fetch attempt (the Adzuna key is a small trial)
+      - key: SCOUT_MAX_TOOL_CALLS
+        value: "3"
+      - key: SCOUT_MAX_PAGES_PER_CALL
+        value: "1"

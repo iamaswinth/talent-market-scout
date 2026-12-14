@@ -128,9 +128,12 @@ Each structured call retries on malformed output and then falls back to a second
   result is the median and middle 50% (25th–75th percentile), in the market's currency, per year.
 - **Skills:** the LLM extracts skills a posting explicitly names; code merges variants
   ("Postgres" → "PostgreSQL") and counts each skill **once per posting**.
-- **Confidence tags:** High = 30+ postings behind the finding; Medium = 10–29; Low = under 10. Salary
-  findings are capped at Medium when under 25% of postings disclose pay, because the employers that do
-  publish pay may not be representative.
+- **Confidence tags** ([`analysis.py`](src/scout/analysis.py) `confidence_for`): High = 30+ postings behind
+  the fact; Medium = 10–29; Low = under 10. Two extra rules: salary facts are capped at Medium when under 25%
+  of postings disclose pay (the employers that publish pay may not be representative), and a skill named
+  in fewer than 3 postings is always Low (one employer's quirk is not a pattern), while High needs 10+
+  mentions. An insight takes the **weakest** confidence and the **smallest** evidence count among the
+  facts it cites; the model's output schema has no confidence field at all.
 
 ### Long-term memory
 
@@ -171,6 +174,20 @@ uv run scout "Backend Developer" "London" --seniority senior --currency USD --sa
 uv run uvicorn scout.web:app
 # open http://localhost:8000
 ```
+
+The page has one composer (role and location; seniority, work mode, currency and notes under "More
+options"), a live tracker of the six stages (Request, Clarify, Plan, Fetch, Analyse, Brief), and, when the
+graph pauses, the questions or the plan to approve. The brief is drawn from its JSON as a dashboard:
+outlook, market size, median pay and top skills as cards, then the summary, recommendations, insights
+(each fact ID jumps to the fact behind it), a skills chart, and folded market detail, run notes and facts.
+
+| Endpoint | Purpose |
+|---|---|
+| `POST /api/runs` | Start a run (`role`, `location`, optional fields, `review_plan`, `user_id`) |
+| `GET /api/runs/{id}` | Status (`running` / `waiting` / `done` / `error`), steps so far, the pause payload, the brief |
+| `POST /api/runs/{id}/resume` | Answer a pause: `{"value": ...}` |
+| `GET /api/runs/{id}/brief.json`, `/brief.md` | Download the brief |
+| `GET /api/graph` | The graph as Mermaid text |
 
 **Tests:** 22 tests run offline, with a fake LLM and a fake jobs API.
 
@@ -217,6 +234,14 @@ samples/        two real runs
 - **Currency conversion** uses fixed reference rates, not live FX.
 - **Big employers dominate small samples.** If one employer posts many similar roles, its pay ranges pull
   the median toward its own. The brief shows employer concentration so a reader can judge this.
+- **Market size can come from a widened search.** The market-size fact uses the largest total Adzuna
+  reports across the run's searches. After broadening, that can be a wider title (a "Flutter Developer"
+  run reported 11 postings for "Mobile Developer" over 90 days). The fact names the title and window;
+  the dashboard card does not yet.
+- **Wording can overstate thin data.** The numbers are computed, but adjectives come from the model. With
+  10 postings and every employer posting once, the facts were right, yet the model called the market
+  "moderate demand" with "employer concentration" (the "top 5 = 50%" fact is true but misleading when all
+  employers tie at one posting).
 - **Adzuna's coverage varies by country.** It lists far fewer Indian postings than US ones (63 Data
   Analyst postings in Bangalore over 30 days, vs 1,258 Software Engineer postings in Texas).
 
